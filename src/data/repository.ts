@@ -5,11 +5,14 @@ import {
   kinds,
   type Kind,
   type Base,
+  type Chapter,
   type EntityMap,
   type StudyData,
+  type Subject,
   type Workspace,
 } from "../domain/types";
 import { validateEntity } from "../domain/validation";
+import { CUET_PCB_CHAPTERS, buildChapterRecord } from "./cuetSyllabus";
 
 const conflict =
   "This record changed on another device. Reload and try again; your form is still here.";
@@ -144,5 +147,53 @@ export class Repository {
       is_resolved: resolved,
     });
     failure(error);
+  }
+
+  async importCuetChapters(
+    w: string,
+    subjects: Pick<Subject, "id" | "name">[],
+    existingChapters: Pick<Chapter, "subject_id" | "title">[],
+  ): Promise<{ added: number; skipped: number }> {
+    const db = client();
+    const subjectIds = new Map(
+      subjects.map((s) => [s.name.trim().toLowerCase(), s.id]),
+    );
+    const existingKeys = new Set(
+      existingChapters.map(
+        (c) => `${c.subject_id}:${c.title.trim().toLowerCase()}`,
+      ),
+    );
+    const rows: Record<string, unknown>[] = [];
+    let skipped = 0;
+
+    for (const item of CUET_PCB_CHAPTERS) {
+      const subjectId = subjectIds.get(item.subject.toLowerCase());
+      if (!subjectId) {
+        skipped++;
+        continue;
+      }
+      const key = `${subjectId}:${item.title.trim().toLowerCase()}`;
+      if (existingKeys.has(key)) {
+        skipped++;
+        continue;
+      }
+      const clean = validateEntity(
+        "chapters",
+        buildChapterRecord(subjectId, item),
+      );
+      rows.push({
+        ...clean,
+        id: crypto.randomUUID(),
+        workspace_id: w,
+      });
+      existingKeys.add(key);
+    }
+
+    if (rows.length > 0) {
+      const { error } = await db.from("chapters").insert(rows);
+      failure(error);
+    }
+
+    return { added: rows.length, skipped };
   }
 }

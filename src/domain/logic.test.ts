@@ -9,6 +9,7 @@ import {
   supportedTimezones,
 } from "./logic";
 import { validateEntity } from "./validation";
+import { CUET_PCB_CHAPTERS, buildChapterRecord } from "../data/cuetSyllabus";
 
 describe("study accounting", () => {
   it("splits a session across midnight in Kolkata", () => {
@@ -157,5 +158,26 @@ describe("input validation", () => {
     expect(minutesText(0.4)).toBe("< 1m");
     expect(minutesText(75)).toBe("1h 15m");
     expect(supportedTimezones()).toContain("Asia/Kolkata");
+  });
+  it("provides valid, source-cited CUET PCB starter chapters for all three subjects", () => {
+    expect(CUET_PCB_CHAPTERS).toHaveLength(37);
+    const seen = new Set<string>();
+    for (const item of CUET_PCB_CHAPTERS) {
+      const key = `${item.subject}:${item.title.toLowerCase()}`;
+      expect(seen.has(key)).toBe(false);
+      seen.add(key);
+      expect(() =>
+        validateEntity("chapters", buildChapterRecord("subj-1", item)),
+      ).not.toThrow();
+    }
+    expect(
+      CUET_PCB_CHAPTERS.filter((c) => c.subject === "Biology"),
+    ).toHaveLength(13);
+    expect(
+      CUET_PCB_CHAPTERS.filter((c) => c.subject === "Physics"),
+    ).toHaveLength(14);
+    expect(
+      CUET_PCB_CHAPTERS.filter((c) => c.subject === "Chemistry"),
+    ).toHaveLength(10);
   });
 });

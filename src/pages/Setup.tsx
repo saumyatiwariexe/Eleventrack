@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { supabase } from "../data/supabase";
+import { Repository } from "../data/repository";
 import { supportedTimezones } from "../domain/logic";
 import { Brand } from "../components/UI";
+import type { Subject } from "../domain/types";
 
 export function Setup({
   onCreated,
@@ -18,6 +20,7 @@ export function Setup({
     [minutes, setMinutes] = useState(90),
     [timezone, setTimezone] = useState("Asia/Kolkata"),
     [examDate, setExamDate] = useState(""),
+    [loadSyllabus, setLoadSyllabus] = useState(true),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false),
     [invite, setInvite] = useState(
@@ -37,7 +40,25 @@ export function Setup({
         target_date: examDate || null,
       });
       if (error) throw error;
-      onCreated(data ? String(data) : undefined);
+      const wId = data ? String(data) : undefined;
+      if (loadSyllabus && wId) {
+        try {
+          const { data: subjects, error: subjErr } = await supabase!
+            .from("subjects")
+            .select("id,name")
+            .eq("workspace_id", wId);
+          if (!subjErr && subjects) {
+            await new Repository().importCuetChapters(
+              wId,
+              subjects as Pick<Subject, "id" | "name">[],
+              [],
+            );
+          }
+        } catch {
+          /* Workspace was created; user can retry importing chapters from Syllabus */
+        }
+      }
+      onCreated(wId);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -109,6 +130,15 @@ export function Setup({
           <p className="muted">
             Physics, Chemistry and Biology will be ready to personalise.
           </p>
+          <label className="checkbox-field">
+            <input
+              type="checkbox"
+              checked={loadSyllabus}
+              onChange={(e) => setLoadSyllabus(e.target.checked)}
+            />
+            Add CUET UG PCB chapters (37 Class 12 chapters with past-paper
+            weightage &amp; difficulty estimates)
+          </label>
           <button className="button primary" disabled={pending}>
             {pending ? "Creating…" : "Create study workspace"}
           </button>

@@ -205,15 +205,19 @@ function createSupabaseStub() {
         }
 
         if (method === "POST") {
-          const payload = req.postDataJSON() as Record<string, any>;
-          const row = {
-            ...payload,
-            id: payload.id ?? crypto.randomUUID(),
-            version: 1,
-            updated_at: new Date().toISOString(),
-          };
-          rows.push(row);
-          return route.fulfill({ status: 201, headers, body: JSON.stringify([row]) });
+          const payload = req.postDataJSON();
+          const items = Array.isArray(payload) ? payload : [payload];
+          const inserted = items.map((item) => {
+            const row = {
+              ...item,
+              id: item.id ?? crypto.randomUUID(),
+              version: 1,
+              updated_at: new Date().toISOString(),
+            };
+            rows.push(row);
+            return row;
+          });
+          return route.fulfill({ status: 201, headers, body: JSON.stringify(inserted) });
         }
 
         if (method === "PATCH") {
@@ -257,12 +261,20 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await expect(page.getByText("Make this space hers.")).toBeVisible();
   await page.getByLabel("Learner’s name").fill("Diya");
   await page.getByLabel("Target CUET year").fill("2027");
+  await page.getByLabel(/Add CUET UG PCB chapters/).uncheck();
   await page.getByRole("button", { name: "Create study workspace" }).click();
 
   await expect(page.getByText("Let’s make today count")).toBeVisible();
 
-  // Syllabus persistence across reload
+  // Syllabus starter import + manual chapter persistence across reload
   await page.getByRole("button", { name: "Syllabus", exact: true }).first().click();
+  await page.getByRole("button", { name: "Load CUET PCB (37)" }).click();
+  await page.getByRole("button", { name: "Add 37 chapters" }).click();
+  await expect(
+    page.getByText("Molecular Basis of Inheritance", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Load CUET PCB/ })).toHaveCount(0);
+
   await page.getByRole("button", { name: "Add chapter" }).click();
   await page.getByLabel("Chapter name").fill("My test chapter");
   await page.getByRole("button", { name: "Save chapter", exact: true }).click();

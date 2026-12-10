@@ -8,8 +8,14 @@ import {
   Pencil,
   Trash2,
   Check,
+  Sparkles,
 } from "lucide-react";
 import { useStudy } from "../context/StudyContext";
+import {
+  CUET_PCB_CHAPTERS,
+  CUET_SYLLABUS_YEAR,
+  CUET_WEIGHTAGE_SOURCE,
+} from "../data/cuetSyllabus";
 import {
   PageHeading,
   AddButton,
@@ -17,16 +23,31 @@ import {
   Empty,
   Progress,
   ConfirmDelete,
+  Modal,
 } from "../components/UI";
 import type { Editing } from "../components/EntityEditor";
 import type { Base, Kind } from "../domain/types";
 export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
-  const { data, save, remove, busy } = useStudy();
+  const { data, workspace, repo, act, save, remove, busy } = useStudy();
   const [subject, setSubject] = useState("all"),
     [search, setSearch] = useState(""),
     [sort, setSort] = useState("difficulty"),
     [open, setOpen] = useState<string | null>(null),
-    [deleting, setDeleting] = useState<{ kind: Kind; row: Base } | null>(null);
+    [deleting, setDeleting] = useState<{ kind: Kind; row: Base } | null>(null),
+    [importing, setImporting] = useState(false);
+
+  const subjectIds = new Map(
+    data.subjects.map((s) => [s.name.trim().toLowerCase(), s.id]),
+  );
+  const existingKeys = new Set(
+    data.chapters.map(
+      (c) => `${c.subject_id}:${c.title.trim().toLowerCase()}`,
+    ),
+  );
+  const missingStarter = CUET_PCB_CHAPTERS.filter((item) => {
+    const sid = subjectIds.get(item.subject.toLowerCase());
+    return sid && !existingKeys.has(`${sid}:${item.title.trim().toLowerCase()}`);
+  });
   const rank = { Hard: 3, Medium: 2, Easy: 1, High: 3, Low: 1, "": 0 };
   const chapters = data.chapters
     .filter(
@@ -49,9 +70,21 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
         title="One chapter at a time."
         description="Know where you stand. Make room for what comes next."
         action={
-          <AddButton onClick={() => edit({ kind: "chapters" })}>
-            Add chapter
-          </AddButton>
+          <div className="row-actions">
+            {missingStarter.length > 0 && (
+              <button
+                className="button"
+                disabled={busy}
+                onClick={() => setImporting(true)}
+              >
+                <Sparkles size={16} />
+                Load CUET PCB ({missingStarter.length})
+              </button>
+            )}
+            <AddButton onClick={() => edit({ kind: "chapters" })}>
+              Add chapter
+            </AddButton>
+          </div>
         }
       />
       <div className="syllabus-subjects">
@@ -160,6 +193,15 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                   }}
                 >
                   Show all chapters
+                </button>
+              ) : missingStarter.length > 0 ? (
+                <button
+                  className="button primary"
+                  disabled={busy}
+                  onClick={() => setImporting(true)}
+                >
+                  <Sparkles size={16} />
+                  Load CUET PCB chapters ({missingStarter.length})
                 </button>
               ) : undefined
             }
@@ -303,6 +345,67 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
           </div>
         )}
       </div>
+      {importing && (
+        <Modal
+          title="Load CUET UG PCB syllabus?"
+          onClose={() => {
+            if (!busy) setImporting(false);
+          }}
+        >
+          <p>
+            Adds <strong>{missingStarter.length}</strong> missing Class 12
+            NCERT chapters across{" "}
+            {(["Biology", "Physics", "Chemistry"] as const)
+              .map(
+                (name) =>
+                  `${name} (${missingStarter.filter((x) => x.subject === name).length})`,
+              )
+              .join(", ")}
+            . Existing chapters will not be overwritten.
+          </p>
+          <div className="setup-note spaced">
+            <strong>Source &amp; estimates ({CUET_SYLLABUS_YEAR})</strong>
+            <p>
+              {CUET_WEIGHTAGE_SOURCE}. Weightage (High/Medium/Low) and
+              difficulty (Easy/Medium/Hard) are editable study-guide estimates
+              based on past-paper trends, not official NTA fixed mark weights.
+            </p>
+          </div>
+          <div className="form-actions">
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => setImporting(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="button primary"
+              disabled={busy}
+              onClick={async () => {
+                try {
+                  await act(
+                    () =>
+                      repo.importCuetChapters(
+                        workspace.id,
+                        data.subjects,
+                        data.chapters,
+                      ),
+                    `Added ${missingStarter.length} CUET PCB chapters`,
+                  );
+                  setImporting(false);
+                } catch {
+                  /* StudyContext exposes error */
+                }
+              }}
+            >
+              {busy
+                ? "Adding chapters…"
+                : `Add ${missingStarter.length} chapters`}
+            </button>
+          </div>
+        </Modal>
+      )}
       {deleting && (
         <ConfirmDelete
           onClose={() => setDeleting(null)}
