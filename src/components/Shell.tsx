@@ -42,12 +42,14 @@ export function Shell({
   onNavigate,
   onExit,
   onNewWorkspace,
+  userEmail,
   children,
 }: {
   page: Page;
   onNavigate: (p: Page) => void;
   onExit: () => void;
   onNewWorkspace: () => void;
+  userEmail?: string;
   children: ReactNode;
 }) {
   const {
@@ -139,8 +141,8 @@ export function Shell({
               <Users size={18} />
             </div>
             <div>
-              <strong>Shared study space</strong>
-              <span>Equal access, together</span>
+              <strong>{userEmail || "Shared study space"}</strong>
+              <span>Shared workspace · Equal access</span>
             </div>
           </div>
         </div>

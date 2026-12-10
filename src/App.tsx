@@ -29,9 +29,11 @@ const pages: Page[] = [
 function WorkspaceApp({
   exit,
   newWorkspace,
+  userEmail,
 }: {
   exit: () => void;
   newWorkspace: () => void;
+  userEmail?: string;
 }) {
   const { workspace } = useStudy();
   const [page, setPage] = useState<Page>(() => {
@@ -53,6 +55,7 @@ function WorkspaceApp({
       onNavigate={navigate}
       onExit={exit}
       onNewWorkspace={newWorkspace}
+      userEmail={userEmail}
     >
       <div key={workspace.id}>
         {page === "Today" ? (
@@ -241,6 +244,7 @@ function Application() {
         <WorkspaceApp
           exit={() => void exit()}
           newWorkspace={() => setCreating(true)}
+          userEmail={session.user.email}
         />
       </StudyProvider>
     </>

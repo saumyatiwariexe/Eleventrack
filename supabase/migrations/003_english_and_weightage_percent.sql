@@ -28,3 +28,11 @@ declare w uuid; mail text; clean_learner text; begin
  insert into public.activity_log(workspace_id,entity,action,actor_id) values(w,'workspaces','INSERT',auth.uid());
  return w;
 end $$;
+
+insert into public.subjects(id, workspace_id, name, color)
+select gen_random_uuid(), w.id, 'English', 'purple'
+from public.workspaces w
+where not exists (
+  select 1 from public.subjects s
+  where s.workspace_id = w.id and lower(trim(s.name)) = 'english'
+);
