@@ -1,0 +1,161 @@
+import { describe, it, expect } from "vitest";
+import {
+  dailyMinutes,
+  streak,
+  elapsed,
+  mockStats,
+  dayKey,
+  minutesText,
+  supportedTimezones,
+} from "./logic";
+import { validateEntity } from "./validation";
+
+describe("study accounting", () => {
+  it("splits a session across midnight in Kolkata", () => {
+    const result = dailyMinutes(
+      [
+        {
+          segments: [
+            { start: "2026-12-09T18:00:00Z", end: "2026-12-09T19:00:00Z" },
+          ],
+        },
+      ] as any,
+      "Asia/Kolkata",
+    );
+    expect(result["2026-12-09"]).toBe(30);
+    expect(result["2026-12-10"]).toBe(30);
+  });
+  it("excludes paused intervals and counts resumed time", () => {
+    expect(
+      elapsed(
+        {
+          segments: [
+            { start: "2026-12-10T10:00:00Z", end: "2026-12-10T10:10:00Z" },
+          ],
+          running_since: "2026-12-10T10:20:00Z",
+        } as any,
+        Date.parse("2026-12-10T10:25:00Z"),
+      ),
+    ).toBe(900);
+  });
+  it("preserves yesterday streak until today qualifies and honours historic goals", () => {
+    const goals = [
+      { effective_date: "2026-12-01", minutes: 30 },
+      { effective_date: "2026-12-10", minutes: 60 },
+    ];
+    expect(
+      streak(
+        { "2026-12-08": 30, "2026-12-09": 40, "2026-12-10": 10 },
+        goals as any,
+        "2026-12-10",
+      ),
+    ).toBe(2);
+    expect(
+      streak(
+        { "2026-12-08": 30, "2026-12-09": 40, "2026-12-10": 60 },
+        goals as any,
+        "2026-12-10",
+      ),
+    ).toBe(3);
+  });
+  it("uses local calendar dates rather than browser timezone", () =>
+    expect(dayKey(new Date("2026-12-09T20:00:00Z"), "Asia/Kolkata")).toBe(
+      "2026-12-10",
+    ));
+  it("only counts completed qualifying April mocks in the target year", () => {
+    const mocks = [
+      { type: "full", status: "reviewed", completed_date: "2027-04-02" },
+      { type: "subject", status: "completed", completed_date: "2027-04-03" },
+      { type: "full", status: "planned", completed_date: null },
+      { type: "full", status: "completed", completed_date: "2026-04-03" },
+    ];
+    expect(
+      mockStats(
+        mocks as any,
+        { exam_year: 2027, mock_types: ["full"], mock_target: 20 } as any,
+      ),
+    ).toEqual({ completed: 1, reviewed: 1, remaining: 19 });
+  });
+});
+describe("input validation", () => {
+  it("accepts timestamps with Supabase UTC offsets when pausing a timer", () => {
+    expect(() =>
+      validateEntity("active_timers", {
+        subject_id: null,
+        chapter_id: null,
+        segments: [
+          {
+            start: "2026-01-01T10:00:00+00:00",
+            end: "2026-01-01T10:05:00.000Z",
+          },
+        ],
+        running_since: null,
+        mode: "stopwatch",
+        focus_minutes: 25,
+        break_minutes: 5,
+      }),
+    ).not.toThrow();
+  });
+  it("rejects scores above maximum and impossible answer counts", () => {
+    expect(() =>
+      validateEntity("mocks", {
+        title: "Mock",
+        type: "full",
+        status: "completed",
+        scheduled_date: "2027-04-01",
+        completed_date: "2027-04-01",
+        score: 220,
+        max_score: 200,
+        attempted: 20,
+        correct: 18,
+        incorrect: 4,
+        minutes: 60,
+      }),
+    ).toThrow();
+  });
+  it("rejects executable shortlist URLs", () =>
+    expect(() =>
+      validateEntity("college_targets", {
+        college: "College",
+        course: "BSc",
+        url: "javascript:alert(1)",
+        year: 2027,
+        notes: "",
+      }),
+    ).toThrow());
+  it("requires a source for weightage", () =>
+    expect(() =>
+      validateEntity("chapters", {
+        title: "Chapter",
+        subject_id: "x",
+        status: "Learning",
+        difficulty: "Hard",
+        confidence: 2,
+        weightage: "High",
+        weightage_source: "",
+        weightage_kind: "estimate",
+        notes: "",
+      }),
+    ).toThrow());
+  it("coerces numeric strings for mock scores and formats sub-minute study durations", () => {
+    const parsed = validateEntity("mocks", {
+      title: "Mock B",
+      type: "full",
+      status: "completed",
+      scheduled_date: "2027-04-01",
+      completed_date: "2027-04-01",
+      score: "165.5",
+      max_score: "200",
+      attempted: 40,
+      correct: 35,
+      incorrect: 5,
+      minutes: 50,
+    });
+    expect(parsed.score).toBe(165.5);
+    expect(parsed.max_score).toBe(200);
+    expect(minutesText(0)).toBe("0m");
+    expect(minutesText(0.4)).toBe("< 1m");
+    expect(minutesText(75)).toBe("1h 15m");
+    expect(supportedTimezones()).toContain("Asia/Kolkata");
+  });
+});

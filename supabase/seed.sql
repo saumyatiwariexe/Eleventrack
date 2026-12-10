@@ -1,0 +1,2 @@
+-- Intentionally empty: production databases must not contain dummy/sample study data.
+-- Workspaces and default PCB subjects are created per verified user via public.create_workspace().

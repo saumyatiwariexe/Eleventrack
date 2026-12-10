@@ -1,0 +1,314 @@
+import { useState } from "react";
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  Check,
+} from "lucide-react";
+import { useStudy } from "../context/StudyContext";
+import {
+  PageHeading,
+  AddButton,
+  Badge,
+  Empty,
+  Progress,
+  ConfirmDelete,
+} from "../components/UI";
+import type { Editing } from "../components/EntityEditor";
+import type { Base, Kind } from "../domain/types";
+export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
+  const { data, save, remove, busy } = useStudy();
+  const [subject, setSubject] = useState("all"),
+    [search, setSearch] = useState(""),
+    [sort, setSort] = useState("difficulty"),
+    [open, setOpen] = useState<string | null>(null),
+    [deleting, setDeleting] = useState<{ kind: Kind; row: Base } | null>(null);
+  const rank = { Hard: 3, Medium: 2, Easy: 1, High: 3, Low: 1, "": 0 };
+  const chapters = data.chapters
+    .filter(
+      (c) =>
+        (subject === "all" || c.subject_id === subject) &&
+        c.title.toLowerCase().includes(search.toLowerCase()),
+    )
+    .sort((a, b) =>
+      sort === "difficulty"
+        ? rank[b.difficulty] - rank[a.difficulty] ||
+          a.title.localeCompare(b.title)
+        : sort === "weightage"
+          ? rank[b.weightage] - rank[a.weightage] ||
+            a.title.localeCompare(b.title)
+          : a.title.localeCompare(b.title),
+    );
+  return (
+    <>
+      <PageHeading
+        title="One chapter at a time."
+        description="Know where you stand. Make room for what comes next."
+        action={
+          <AddButton onClick={() => edit({ kind: "chapters" })}>
+            Add chapter
+          </AddButton>
+        }
+      />
+      <div className="syllabus-subjects">
+        {data.subjects.map((s) => {
+          const c = data.chapters.filter((c) => c.subject_id === s.id),
+            done = c.filter((c) => c.status === "Revised").length;
+          return (
+            <div key={s.id} className={`syllabus-subject ${s.color}`}>
+              <div className="section-title">
+                <BookOpen size={23} />
+                <button
+                  className="icon-button"
+                  aria-label={`Edit ${s.name}`}
+                  onClick={() => edit({ kind: "subjects", value: { ...s } })}
+                >
+                  <Pencil size={15} />
+                </button>
+              </div>
+              <h2>{s.name}</h2>
+              <div className="subject-numbers">
+                <strong>
+                  {c.length ? Math.round((done / c.length) * 100) : 0}%
+                </strong>
+                <span>
+                  {done} of {c.length} chapters revised
+                </span>
+              </div>
+              <Progress
+                value={c.length ? (done / c.length) * 100 : 0}
+                label={`${s.name} completion`}
+              />
+            </div>
+          );
+        })}
+        <button
+          className="add-subject"
+          onClick={() => edit({ kind: "subjects" })}
+        >
+          <Plus size={23} />
+          Add subject
+        </button>
+      </div>
+      <div className="panel chapter-panel">
+        <div className="filter-bar">
+          <div className="tabs">
+            <button
+              className={subject === "all" ? "active" : ""}
+              onClick={() => setSubject("all")}
+            >
+              All subjects
+            </button>
+            {data.subjects.map((s) => (
+              <button
+                className={subject === s.id ? "active" : ""}
+                key={s.id}
+                onClick={() => setSubject(s.id)}
+              >
+                {s.name}
+              </button>
+            ))}
+          </div>
+          <div className="search-controls">
+            <label className="search-input">
+              <Search size={17} />
+              <input
+                placeholder="Find a chapter"
+                aria-label="Find a chapter"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+            <select
+              aria-label="Sort chapters"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="difficulty">Hard → easy</option>
+              <option value="weightage">Weightage</option>
+              <option value="name">Chapter name</option>
+            </select>
+          </div>
+        </div>
+        <p className="source-note">
+          Weightage is shown only when you add a source. Past-paper estimates
+          are guidance, not guaranteed exam distribution.
+        </p>
+        {chapters.length === 0 ? (
+          <Empty
+            title={
+              data.chapters.length === 0
+                ? "Your syllabus starts here"
+                : "No chapters match this filter"
+            }
+            description={
+              data.chapters.length === 0
+                ? "Add chapters from the official syllabus for your exam year."
+                : "Try clearing the search box or switching to all subjects."
+            }
+            action={
+              data.chapters.length > 0 ? (
+                <button
+                  className="button"
+                  onClick={() => {
+                    setSubject("all");
+                    setSearch("");
+                  }}
+                >
+                  Show all chapters
+                </button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="chapter-list">
+            {chapters.map((c) => {
+              const sub = data.subjects.find((s) => s.id === c.subject_id),
+                topics = data.topics.filter((t) => t.chapter_id === c.id);
+              return (
+                <div className="chapter-item" key={c.id}>
+                  <div className="chapter-row">
+                    <button
+                      className="chapter-expand"
+                      aria-expanded={open === c.id}
+                      onClick={() => setOpen(open === c.id ? null : c.id)}
+                    >
+                      {open === c.id ? (
+                        <ChevronDown size={18} />
+                      ) : (
+                        <ChevronRight size={18} />
+                      )}
+                      <div>
+                        <strong>{c.title}</strong>
+                        <span className={`subject-text ${sub?.color}`}>
+                          {sub?.name} · confidence {c.confidence}/5
+                        </span>
+                      </div>
+                    </button>
+                    <Badge color={c.status === "Revised" ? "green" : "neutral"}>
+                      {c.status}
+                    </Badge>
+                    <Badge
+                      color={c.difficulty === "Hard" ? "amber" : "neutral"}
+                    >
+                      {c.difficulty}
+                    </Badge>
+                    <span className="chapter-weight">
+                      {c.weightage ? `${c.weightage} weightage` : "Weightage —"}
+                    </span>
+                    <button
+                      className="icon-button"
+                      aria-label={`Edit ${c.title}`}
+                      onClick={() =>
+                        edit({ kind: "chapters", value: { ...c } })
+                      }
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </div>
+                  {open === c.id && (
+                    <div className="chapter-details">
+                      <div className="detail-grid">
+                        <div>
+                          <small>Weightage basis</small>
+                          <p>
+                            {c.weightage
+                              ? `${c.weightage_kind} · ${c.weightage_year ?? "Year not recorded"}`
+                              : "Not sourced yet"}
+                          </p>
+                          <p>{c.weightage_source}</p>
+                        </div>
+                        <div>
+                          <small>Revision</small>
+                          <p>
+                            Last: {c.last_revised ?? "Not yet"}
+                            <br />
+                            Next: {c.next_review ?? "Not scheduled"}
+                          </p>
+                        </div>
+                      </div>
+                      {c.notes && <p>{c.notes}</p>}
+                      <div className="section-title">
+                        <h3>
+                          Topics · {topics.filter((t) => t.done).length}/
+                          {topics.length} complete
+                        </h3>
+                        <button
+                          className="text-button"
+                          onClick={() =>
+                            edit({
+                              kind: "topics",
+                              value: { chapter_id: c.id },
+                            })
+                          }
+                        >
+                          <Plus size={15} />
+                          Add topic
+                        </button>
+                      </div>
+                      {topics.map((t) => (
+                        <div className="topic-row" key={t.id}>
+                          <button
+                            className={`task-check ${t.done ? "checked" : ""}`}
+                            aria-label={`${t.done ? "Reopen" : "Complete"} ${t.title}`}
+                            onClick={() =>
+                              void save("topics", {
+                                ...t,
+                                done: !t.done,
+                              }).catch(() => {})
+                            }
+                            disabled={busy}
+                          >
+                            {t.done && <Check size={14} />}
+                          </button>
+                          <span>{t.title}</span>
+                          <button
+                            className="icon-button"
+                            aria-label={`Edit ${t.title}`}
+                            onClick={() =>
+                              edit({ kind: "topics", value: { ...t } })
+                            }
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          <button
+                            className="icon-button"
+                            aria-label={`Delete ${t.title}`}
+                            onClick={() =>
+                              setDeleting({ kind: "topics", row: t })
+                            }
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        className="text-button danger-text"
+                        onClick={() =>
+                          setDeleting({ kind: "chapters", row: c })
+                        }
+                      >
+                        <Trash2 size={14} />
+                        Delete chapter
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {deleting && (
+        <ConfirmDelete
+          onClose={() => setDeleting(null)}
+          onConfirm={() => remove(deleting.kind, deleting.row)}
+        />
+      )}
+    </>
+  );
+}
