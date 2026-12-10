@@ -39,14 +39,19 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
   const subjectIds = new Map(
     data.subjects.map((s) => [s.name.trim().toLowerCase(), s.id]),
   );
-  const existingKeys = new Set(
-    data.chapters.map(
-      (c) => `${c.subject_id}:${c.title.trim().toLowerCase()}`,
-    ),
+  const existingByKey = new Map(
+    data.chapters.map((c) => [
+      `${c.subject_id}:${c.title.trim().toLowerCase()}`,
+      c,
+    ]),
   );
   const missingStarter = CUET_PCB_CHAPTERS.filter((item) => {
     const sid = subjectIds.get(item.subject.toLowerCase());
-    return sid && !existingKeys.has(`${sid}:${item.title.trim().toLowerCase()}`);
+    if (!sid) return true;
+    const existing = existingByKey.get(
+      `${sid}:${item.title.trim().toLowerCase()}`,
+    );
+    return !existing || existing.weightage_percent == null;
   });
   const rank = { Hard: 3, Medium: 2, Easy: 1, High: 3, Low: 1, "": 0 };
   const chapters = data.chapters
@@ -60,7 +65,8 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
         ? rank[b.difficulty] - rank[a.difficulty] ||
           a.title.localeCompare(b.title)
         : sort === "weightage"
-          ? rank[b.weightage] - rank[a.weightage] ||
+          ? (b.weightage_percent ?? -1) - (a.weightage_percent ?? -1) ||
+            rank[b.weightage] - rank[a.weightage] ||
             a.title.localeCompare(b.title)
           : a.title.localeCompare(b.title),
     );
@@ -78,7 +84,7 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                 onClick={() => setImporting(true)}
               >
                 <Sparkles size={16} />
-                Load CUET PCB ({missingStarter.length})
+                Load CUET syllabus ({missingStarter.length})
               </button>
             )}
             <AddButton onClick={() => edit({ kind: "chapters" })}>
@@ -201,7 +207,7 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                   onClick={() => setImporting(true)}
                 >
                   <Sparkles size={16} />
-                  Load CUET PCB chapters ({missingStarter.length})
+                  Load CUET chapters ({missingStarter.length})
                 </button>
               ) : undefined
             }
@@ -240,7 +246,16 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                       {c.difficulty}
                     </Badge>
                     <span className="chapter-weight">
-                      {c.weightage ? `${c.weightage} weightage` : "Weightage —"}
+                      {c.weightage || c.weightage_percent != null
+                        ? [
+                            c.weightage ? `${c.weightage} weightage` : "",
+                            c.weightage_percent != null
+                              ? `~${c.weightage_percent}%`
+                              : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : "Weightage —"}
                     </span>
                     <button
                       className="icon-button"
@@ -258,8 +273,8 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                         <div>
                           <small>Weightage basis</small>
                           <p>
-                            {c.weightage
-                              ? `${c.weightage_kind} · ${c.weightage_year ?? "Year not recorded"}`
+                            {c.weightage || c.weightage_percent != null
+                              ? `${c.weightage_kind} · ${c.weightage_year ?? "Year not recorded"}${c.weightage_percent != null ? ` · ~${c.weightage_percent}% of paper` : ""}`
                               : "Not sourced yet"}
                           </p>
                           <p>{c.weightage_source}</p>
@@ -347,26 +362,26 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
       </div>
       {importing && (
         <Modal
-          title="Load CUET UG PCB syllabus?"
+          title="Load CUET UG syllabus?"
           onClose={() => {
             if (!busy) setImporting(false);
           }}
         >
           <p>
-            Adds <strong>{missingStarter.length}</strong> missing Class 12
-            NCERT chapters across{" "}
-            {(["Biology", "Physics", "Chemistry"] as const)
+            Adds or updates <strong>{missingStarter.length}</strong> chapters
+            across{" "}
+            {(["Biology", "Physics", "Chemistry", "English"] as const)
               .map(
                 (name) =>
                   `${name} (${missingStarter.filter((x) => x.subject === name).length})`,
               )
               .join(", ")}
-            . Existing chapters will not be overwritten.
+            . Existing study status, confidence and notes are preserved.
           </p>
           <div className="setup-note spaced">
             <strong>Source &amp; estimates ({CUET_SYLLABUS_YEAR})</strong>
             <p>
-              {CUET_WEIGHTAGE_SOURCE}. Weightage (High/Medium/Low) and
+              {CUET_WEIGHTAGE_SOURCE}. Weightage (% and High/Medium/Low) and
               difficulty (Easy/Medium/Hard) are editable study-guide estimates
               based on past-paper trends, not official NTA fixed mark weights.
             </p>
@@ -391,7 +406,7 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                         data.subjects,
                         data.chapters,
                       ),
-                    `Added ${missingStarter.length} CUET PCB chapters`,
+                    `CUET syllabus synced (${missingStarter.length} chapters)`,
                   );
                   setImporting(false);
                 } catch {
@@ -400,8 +415,8 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
               }}
             >
               {busy
-                ? "Adding chapters…"
-                : `Add ${missingStarter.length} chapters`}
+                ? "Syncing chapters…"
+                : `Apply ${missingStarter.length} chapters`}
             </button>
           </div>
         </Modal>

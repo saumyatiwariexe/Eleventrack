@@ -88,6 +88,7 @@ export function EntityEditor({
         difficulty: "Medium",
         confidence: 1,
         weightage: "",
+        weightage_percent: null,
         weightage_kind: "estimate",
         weightage_source: "",
         weightage_year: null,
@@ -114,6 +115,15 @@ export function EntityEditor({
             { value: "", label: "Not sourced yet" },
             ...options(["High", "Medium", "Low"]),
           ],
+        },
+        {
+          key: "weightage_percent",
+          label: "Weightage (%)",
+          type: "number",
+          min: 0,
+          max: 100,
+          nullable: true,
+          hint: "Optional estimated % of paper (0–100).",
         },
         select("weightage_kind", "Weightage basis", [
           "estimate",

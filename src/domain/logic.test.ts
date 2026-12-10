@@ -159,13 +159,15 @@ describe("input validation", () => {
     expect(minutesText(75)).toBe("1h 15m");
     expect(supportedTimezones()).toContain("Asia/Kolkata");
   });
-  it("provides valid, source-cited CUET PCB starter chapters for all three subjects", () => {
-    expect(CUET_PCB_CHAPTERS).toHaveLength(37);
+  it("provides valid, source-cited CUET PCB + English starter chapters with numerical weightage", () => {
+    expect(CUET_PCB_CHAPTERS).toHaveLength(46);
     const seen = new Set<string>();
     for (const item of CUET_PCB_CHAPTERS) {
       const key = `${item.subject}:${item.title.toLowerCase()}`;
       expect(seen.has(key)).toBe(false);
       seen.add(key);
+      expect(item.weightage_percent).toBeGreaterThan(0);
+      expect(item.weightage_percent).toBeLessThanOrEqual(100);
       expect(() =>
         validateEntity("chapters", buildChapterRecord("subj-1", item)),
       ).not.toThrow();
@@ -179,5 +181,8 @@ describe("input validation", () => {
     expect(
       CUET_PCB_CHAPTERS.filter((c) => c.subject === "Chemistry"),
     ).toHaveLength(10);
+    expect(
+      CUET_PCB_CHAPTERS.filter((c) => c.subject === "English"),
+    ).toHaveLength(9);
   });
 });

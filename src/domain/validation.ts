@@ -47,6 +47,12 @@ const schemas: Record<Kind, z.ZodTypeAny> = {
       difficulty: z.enum(["Easy", "Medium", "Hard"]),
       confidence: z.coerce.number().int().min(1).max(5),
       weightage: z.enum(["", "High", "Medium", "Low"]),
+      weightage_percent: z
+        .preprocess(
+          (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
+          z.number().min(0).max(100).nullable(),
+        )
+        .default(null),
       weightage_kind: z.enum(["estimate", "official", "personal"]),
       weightage_source: notes,
       weightage_year: z
@@ -60,10 +66,15 @@ const schemas: Record<Kind, z.ZodTypeAny> = {
       last_revised: nullableDate,
       next_review: nullableDate,
     })
-    .refine((v) => !v.weightage || v.weightage_source.trim().length > 0, {
-      message: "Add a source or explanation for this weightage",
-      path: ["weightage_source"],
-    }),
+    .refine(
+      (v) =>
+        (!v.weightage && v.weightage_percent === null) ||
+        v.weightage_source.trim().length > 0,
+      {
+        message: "Add a source or explanation for this weightage",
+        path: ["weightage_source"],
+      },
+    ),
   topics: z.object({
     chapter_id: text,
     title: text,

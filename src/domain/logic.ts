@@ -145,6 +145,7 @@ export function chapterPriority(c: Chapter, today: string) {
   return (
     (c.next_review && c.next_review <= today ? 100 : 0) +
     { High: 30, Medium: 20, Low: 10, "": 0 }[c.weightage] +
+    (c.weightage_percent ?? 0) * 0.5 +
     (6 - c.confidence) * 4 +
     { Hard: 9, Medium: 6, Easy: 3 }[c.difficulty]
   );

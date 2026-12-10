@@ -117,6 +117,7 @@ function createSupabaseStub() {
             { id: crypto.randomUUID(), workspace_id: wId, name: "Biology", color: "green", version: 1 },
             { id: crypto.randomUUID(), workspace_id: wId, name: "Physics", color: "blue", version: 1 },
             { id: crypto.randomUUID(), workspace_id: wId, name: "Chemistry", color: "amber", version: 1 },
+            { id: crypto.randomUUID(), workspace_id: wId, name: "English", color: "purple", version: 1 },
           );
           tables.daily_goal_history.push({
             id: crypto.randomUUID(),
@@ -261,19 +262,25 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await expect(page.getByText("Make this space hers.")).toBeVisible();
   await page.getByLabel("Learner’s name").fill("Diya");
   await page.getByLabel("Target CUET year").fill("2027");
-  await page.getByLabel(/Add CUET UG PCB chapters/).uncheck();
+  await page.getByLabel(/Add CUET UG chapters/).uncheck();
   await page.getByRole("button", { name: "Create study workspace" }).click();
 
   await expect(page.getByText("Let’s make today count")).toBeVisible();
 
-  // Syllabus starter import + manual chapter persistence across reload
+  // Syllabus starter import + numerical weightage + manual chapter persistence across reload
   await page.getByRole("button", { name: "Syllabus", exact: true }).first().click();
-  await page.getByRole("button", { name: "Load CUET PCB (37)" }).click();
-  await page.getByRole("button", { name: "Add 37 chapters" }).click();
+  await page.getByRole("button", { name: "Load CUET syllabus (46)" }).click();
+  await page.getByRole("button", { name: "Apply 46 chapters" }).click();
   await expect(
     page.getByText("Molecular Basis of Inheritance", { exact: true }).first(),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: /Load CUET PCB/ })).toHaveCount(0);
+  await expect(
+    page.getByText("Reading Comprehension: Factual, Narrative & Literary Passages", {
+      exact: true,
+    }).first(),
+  ).toBeVisible();
+  await expect(page.getByText("~36%").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Load CUET syllabus/ })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Add chapter" }).click();
   await page.getByLabel("Chapter name").fill("My test chapter");

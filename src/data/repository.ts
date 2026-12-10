@@ -152,18 +152,52 @@ export class Repository {
   async importCuetChapters(
     w: string,
     subjects: Pick<Subject, "id" | "name">[],
-    existingChapters: Pick<Chapter, "subject_id" | "title">[],
-  ): Promise<{ added: number; skipped: number }> {
+    existingChapters: Pick<
+      Chapter,
+      "id" | "subject_id" | "title" | "version" | "weightage_percent"
+    >[],
+  ): Promise<{ added: number; updated: number; skipped: number }> {
     const db = client();
     const subjectIds = new Map(
       subjects.map((s) => [s.name.trim().toLowerCase(), s.id]),
     );
-    const existingKeys = new Set(
-      existingChapters.map(
-        (c) => `${c.subject_id}:${c.title.trim().toLowerCase()}`,
-      ),
+    const subjectColors: Record<string, Subject["color"]> = {
+      biology: "green",
+      physics: "blue",
+      chemistry: "amber",
+      english: "purple",
+    };
+    const missingSubjects: Record<string, unknown>[] = [];
+    for (const name of ["Biology", "Physics", "Chemistry", "English"] as const) {
+      const key = name.toLowerCase();
+      if (!subjectIds.has(key)) {
+        const id = crypto.randomUUID();
+        subjectIds.set(key, id);
+        missingSubjects.push({
+          id,
+          workspace_id: w,
+          name,
+          color: subjectColors[key],
+        });
+      }
+    }
+    if (missingSubjects.length > 0) {
+      const { error } = await db.from("subjects").insert(missingSubjects);
+      failure(error);
+    }
+
+    const existingByKey = new Map(
+      existingChapters.map((c) => [
+        `${c.subject_id}:${c.title.trim().toLowerCase()}`,
+        c,
+      ]),
     );
     const rows: Record<string, unknown>[] = [];
+    const updates: Array<{
+      id: string;
+      version: number;
+      patch: Record<string, unknown>;
+    }> = [];
     let skipped = 0;
 
     for (const item of CUET_PCB_CHAPTERS) {
@@ -173,8 +207,24 @@ export class Repository {
         continue;
       }
       const key = `${subjectId}:${item.title.trim().toLowerCase()}`;
-      if (existingKeys.has(key)) {
-        skipped++;
+      const existing = existingByKey.get(key);
+      if (existing) {
+        if (existing.weightage_percent == null) {
+          const built = buildChapterRecord(subjectId, item);
+          updates.push({
+            id: existing.id,
+            version: existing.version,
+            patch: {
+              weightage: built.weightage,
+              weightage_percent: built.weightage_percent,
+              weightage_kind: built.weightage_kind,
+              weightage_source: built.weightage_source,
+              weightage_year: built.weightage_year,
+            },
+          });
+        } else {
+          skipped++;
+        }
         continue;
       }
       const clean = validateEntity(
@@ -186,14 +236,29 @@ export class Repository {
         id: crypto.randomUUID(),
         workspace_id: w,
       });
-      existingKeys.add(key);
+      existingByKey.set(key, {
+        id: "",
+        subject_id: subjectId,
+        title: item.title,
+        version: 1,
+        weightage_percent: item.weightage_percent,
+      });
     }
 
     if (rows.length > 0) {
       const { error } = await db.from("chapters").insert(rows);
       failure(error);
     }
+    for (const u of updates) {
+      const { error } = await db
+        .from("chapters")
+        .update(u.patch)
+        .eq("id", u.id)
+        .eq("workspace_id", w)
+        .eq("version", u.version);
+      failure(error);
+    }
 
-    return { added: rows.length, skipped };
+    return { added: rows.length, updated: updates.length, skipped };
   }
 }

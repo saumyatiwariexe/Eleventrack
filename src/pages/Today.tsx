@@ -317,7 +317,10 @@ export function Today({
                           ? "Revision is due"
                           : `${c.difficulty} chapter · confidence ${c.confidence}/5`}
                         {c.weightage &&
-                          ` · ${c.weightage.toLowerCase()} weightage`}
+                          ` · ${c.weightage.toLowerCase()} weightage${c.weightage_percent != null ? ` (~${c.weightage_percent}%)` : ""}`}
+                        {!c.weightage &&
+                          c.weightage_percent != null &&
+                          ` · ~${c.weightage_percent}% weightage`}
                       </p>
                     </div>
                     <button

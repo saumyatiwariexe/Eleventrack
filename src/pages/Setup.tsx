@@ -128,7 +128,8 @@ export function Setup({
             </select>
           </label>
           <p className="muted">
-            Physics, Chemistry and Biology will be ready to personalise.
+            Biology, Physics, Chemistry and English will be ready to
+            personalise.
           </p>
           <label className="checkbox-field">
             <input
@@ -136,8 +137,8 @@ export function Setup({
               checked={loadSyllabus}
               onChange={(e) => setLoadSyllabus(e.target.checked)}
             />
-            Add CUET UG PCB chapters (37 Class 12 chapters with past-paper
-            weightage &amp; difficulty estimates)
+            Add CUET UG chapters (46 chapters across PCB + English with
+            past-paper weightage % &amp; difficulty estimates)
           </label>
           <button className="button primary" disabled={pending}>
             {pending ? "Creating…" : "Create study workspace"}

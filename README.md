@@ -18,6 +18,7 @@ Personal CUET preparation tracker for a PCB student considering DU B.Sc. courses
 2. Apply the SQL migrations in order (either via the Supabase SQL Editor or Supabase CLI):
    - `supabase/migrations/001_initial.sql`
    - `supabase/migrations/002_production_hardening.sql`
+   - `supabase/migrations/003_english_and_weightage_percent.sql`
 
    Or with the Supabase CLI:
    ```bash

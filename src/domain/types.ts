@@ -32,6 +32,7 @@ export interface Chapter extends Base {
   difficulty: "Easy" | "Medium" | "Hard";
   confidence: number;
   weightage: "" | "High" | "Medium" | "Low";
+  weightage_percent: number | null;
   weightage_kind: "estimate" | "official" | "personal";
   weightage_source: string;
   weightage_year: number | null;

@@ -23,6 +23,12 @@ beforeAll(async () => {
   await db.exec(
     readFileSync("supabase/migrations/002_production_hardening.sql", "utf8"),
   );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/003_english_and_weightage_percent.sql",
+      "utf8",
+    ),
+  );
   await as(a);
   w = await scalar(`select public.create_workspace('Learner',2027,90)`);
   await as(c);
@@ -68,7 +74,7 @@ describe("database security", () => {
     await expect(
       db.query("select public.accept_invite($1)", [token]),
     ).rejects.toThrow();
-    expect(await scalar("select count(*)::int from public.subjects")).toBe(3);
+    expect(await scalar("select count(*)::int from public.subjects")).toBe(4);
   });
   it("allows either member to edit while enforcing composite foreign keys", async () => {
     await as(c);
@@ -208,5 +214,27 @@ describe("database security", () => {
     await expect(
       db.query("select public.accept_invite($1)", [token]),
     ).rejects.toThrow();
+  });
+  it("enforces bounds and source requirement on chapter weightage_percent", async () => {
+    await as(a);
+    const subject = await scalar("select id from public.subjects limit 1");
+    await expect(
+      db.query(
+        "insert into public.chapters(id,workspace_id,subject_id,title,weightage_percent) values(gen_random_uuid(),$1,$2,'Unsourced percent',10)",
+        [w, subject],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into public.chapters(id,workspace_id,subject_id,title,weightage_percent,weightage_source) values(gen_random_uuid(),$1,$2,'Out of bounds',105,'NTA')",
+        [w, subject],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into public.chapters(id,workspace_id,subject_id,title,weightage_percent,weightage_source) values(gen_random_uuid(),$1,$2,'Valid percent',12.5,'NTA CUET past-paper estimate')",
+        [w, subject],
+      ),
+    ).resolves.toBeDefined();
   });
 });
