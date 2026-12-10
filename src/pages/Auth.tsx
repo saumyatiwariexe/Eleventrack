@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, BookOpen, Check, Leaf } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Sparkles } from "lucide-react";
 import { supabase } from "../data/supabase";
 import { Brand } from "../components/UI";
 
@@ -75,7 +75,7 @@ export function Auth({
         <Brand />
         <div className="auth-story-content">
           <div className="leaf-illustration" aria-hidden="true">
-            <Leaf size={92} strokeWidth={1} />
+            <Sparkles size={82} strokeWidth={1.25} />
           </div>
           <h1>
             A little progress.

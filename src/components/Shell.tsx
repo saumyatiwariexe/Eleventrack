@@ -11,7 +11,7 @@ import {
   LogOut,
   Users,
   MoreHorizontal,
-  Leaf,
+  Sparkles,
   Cloud,
   Flame,
 } from "lucide-react";
@@ -115,7 +115,7 @@ export function Shell({
         </nav>
         <div className="sidebar-bottom">
           <div className="journey-note">
-            <Leaf size={24} />
+            <Sparkles size={22} />
             <strong>One chapter closer.</strong>
             <p>
               Small steps count.
@@ -166,7 +166,7 @@ export function Shell({
             </button>
           </div>
           <div className="mobile-brand">
-            <Leaf size={23} />
+            <Sparkles size={21} />
             eleventrack.
           </div>
         </header>

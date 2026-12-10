@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { X, Plus, ArrowUpRight, Leaf } from "lucide-react";
+import { X, Plus, ArrowUpRight, Sparkles } from "lucide-react";
 export function Brand() {
   return (
     <div className="brand">
       <span className="brand-mark">
-        <Leaf size={23} />
+        <Sparkles size={20} />
       </span>
       <span>
         eleventrack<span className="brand-dot">.</span>
@@ -56,7 +56,7 @@ export function Empty({
 }) {
   return (
     <div className="empty">
-      <Leaf size={28} />
+      <Sparkles size={28} />
       <h3>{title}</h3>
       <p>{description}</p>
       {action}

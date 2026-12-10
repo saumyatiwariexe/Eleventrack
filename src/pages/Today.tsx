@@ -431,22 +431,25 @@ export function Today({
 function LeafDrawing() {
   return (
     <svg
-      width="80"
-      height="80"
-      viewBox="0 0 80 80"
+      width="86"
+      height="86"
+      viewBox="0 0 86 86"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M20 63C20 34 34 20 66 15C66 48 50 62 20 63Z"
+        d="M44 10L49.5 29.5L69 35L49.5 40.5L44 60L38.5 40.5L19 35L38.5 29.5L44 10Z"
         stroke="currentColor"
-        strokeWidth="1.3"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
       />
       <path
-        d="M15 69L54 29M31 52L30 34M41 42L56 43"
+        d="M66 56L68.2 63.8L76 66L68.2 68.2L66 76L63.8 68.2L56 66L63.8 63.8L66 56Z"
         stroke="currentColor"
         strokeWidth="1.3"
+        strokeLinejoin="round"
       />
+      <circle cx="23" cy="60" r="3" stroke="currentColor" strokeWidth="1.3" />
     </svg>
   );
 }
