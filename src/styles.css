@@ -2004,9 +2004,56 @@ dialog::backdrop {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 20px;
   border-top: 1px solid var(--line);
   padding-top: 15px;
+}
+.du-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 14px;
+}
+.du-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  background: #fffafd;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.du-card h3 {
+  font-size: 16px;
+}
+.du-courses small {
+  display: block;
+  color: #9e5a7c;
+  font-weight: 700;
+}
+.du-courses p {
+  font-size: 11px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.cutoff-box {
+  background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+  border: 1px solid #f7d5e6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: auto;
+}
+.cutoff-box p {
+  font-size: 11px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.cutoff-box small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
 }
 .settings-grid {
   display: grid;
@@ -2905,6 +2952,9 @@ dialog::backdrop {
     font-size: 10px;
   }
   .college-grid {
+    grid-template-columns: 1fr;
+  }
+  .du-directory {
     grid-template-columns: 1fr;
   }
   .college-card h2 {

@@ -6,6 +6,7 @@ import {
   type Kind,
   type Base,
   type Chapter,
+  type CollegeTarget,
   type EntityMap,
   type StudyData,
   type Subject,
@@ -13,6 +14,11 @@ import {
 } from "../domain/types";
 import { validateEntity } from "../domain/validation";
 import { CUET_PCB_CHAPTERS, buildChapterRecord } from "./cuetSyllabus";
+import {
+  DU_BSC_COLLEGES,
+  formatCollegeNotes,
+  type DuBscCollege,
+} from "./duColleges";
 
 const conflict =
   "This record changed on another device. Reload and try again; your form is still here.";
@@ -260,5 +266,47 @@ export class Repository {
     }
 
     return { added: rows.length, updated: updates.length, skipped };
+  }
+
+  async importDuColleges(
+    w: string,
+    examYear: number,
+    existing: Pick<CollegeTarget, "college" | "preference">[],
+    colleges: DuBscCollege[] = DU_BSC_COLLEGES.filter((c) => c.pcbEligible),
+  ): Promise<number> {
+    const db = client();
+    const existingNames = new Set(
+      existing.map((c) => c.college.trim().toLowerCase()),
+    );
+    let nextPref = existing.reduce(
+      (max, c) => Math.max(max, c.preference),
+      0,
+    );
+    const rows: Record<string, unknown>[] = [];
+    for (const item of colleges) {
+      if (existingNames.has(item.college.trim().toLowerCase())) continue;
+      nextPref = Math.min(100, nextPref + 1);
+      const primaryCourse =
+        item.pcbCourses[0] ?? item.pcmCourses[0] ?? "B.Sc.";
+      const clean = validateEntity("college_targets", {
+        college: item.college,
+        course: primaryCourse,
+        url: item.url,
+        year: examYear,
+        notes: formatCollegeNotes(item),
+        preference: nextPref,
+      });
+      rows.push({
+        ...clean,
+        id: crypto.randomUUID(),
+        workspace_id: w,
+      });
+      existingNames.add(item.college.trim().toLowerCase());
+    }
+    if (rows.length > 0) {
+      const { error } = await db.from("college_targets").insert(rows);
+      failure(error);
+    }
+    return rows.length;
   }
 }

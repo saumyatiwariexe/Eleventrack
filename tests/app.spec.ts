@@ -338,6 +338,18 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await page.getByRole("button", { name: "Mocks", exact: true }).first().click();
   await expect(page.getByText("30 is the starting line.")).toBeVisible();
 
+  // Verify DU B.Sc. directory renders multi-source cutoffs and shortlists a college
+  if (test.info().project.name === "mobile") {
+    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("button", { name: "DU shortlist", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "DU shortlist", exact: true }).first().click();
+  }
+  await expect(page.getByText("Hindu College", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Collegedunia, Careers360, Shiksha/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Shortlist", exact: true }).first().click();
+  await expect(page.getByText("Shortlisted", { exact: true }).first()).toBeVisible();
+
   // Verify Upcoming tasks tab works for future-dated tasks
   await page.getByRole("button", { name: "Today", exact: true }).first().click();
   await page.getByRole("button", { name: "Add task" }).click();

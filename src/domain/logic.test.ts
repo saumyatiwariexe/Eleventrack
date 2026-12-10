@@ -10,6 +10,7 @@ import {
 } from "./logic";
 import { validateEntity } from "./validation";
 import { CUET_PCB_CHAPTERS, buildChapterRecord } from "../data/cuetSyllabus";
+import { DU_BSC_COLLEGES, formatCollegeNotes } from "../data/duColleges";
 
 describe("study accounting", () => {
   it("splits a session across midnight in Kolkata", () => {
@@ -184,5 +185,22 @@ describe("input validation", () => {
     expect(
       CUET_PCB_CHAPTERS.filter((c) => c.subject === "English"),
     ).toHaveLength(9);
+  });
+  it("provides valid DU B.Sc. college directory entries with multi-source expected cutoffs", () => {
+    expect(DU_BSC_COLLEGES.length).toBeGreaterThanOrEqual(30);
+    for (const item of DU_BSC_COLLEGES) {
+      expect(item.sources.length).toBeGreaterThanOrEqual(2);
+      expect(item.cutoffPcb || item.cutoffOther).toBeTruthy();
+      expect(() =>
+        validateEntity("college_targets", {
+          college: item.college,
+          course: item.pcbCourses[0] ?? item.pcmCourses[0],
+          url: item.url,
+          year: 2027,
+          notes: formatCollegeNotes(item),
+          preference: 1,
+        }),
+      ).not.toThrow();
+    }
   });
 });
