@@ -94,21 +94,6 @@ export function streak(
   }
   return count;
 }
-export function hourStreak(
-  totals: Record<string, number>,
-  today: string,
-  minMinutes = 60,
-) {
-  const met = (d: string) => (totals[d] ?? 0) + 1e-9 >= minMinutes;
-  let day = today,
-    count = 0;
-  if (!met(day)) day = addDays(day, -1);
-  while (met(day)) {
-    count++;
-    day = addDays(day, -1);
-  }
-  return count;
-}
 export function bestStreak(
   totals: Record<string, number>,
   goals: Pick<Goal, "effective_date" | "minutes">[],

@@ -359,6 +359,16 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await page.getByRole("button", { name: /Upcoming \(1\)/ }).click();
   await expect(page.getByText("Future task", { exact: true })).toBeVisible();
 
+  // Verify Mochi study pet renders, cycles messages, and toggles sleep/wake
+  const pet = page.getByTestId("study-pet");
+  await expect(pet).toBeVisible();
+  await page.getByRole("button", { name: "Next vibe" }).click();
+  await page.getByRole("button", { name: "Mochi study pet. Click to make it sleep" }).click();
+  await expect(page.getByRole("button", { name: "Mochi is sleeping. Click to wake up" })).toBeVisible();
+  await expect(pet.getByText("zZz")).toBeVisible();
+  await page.getByRole("button", { name: "Mochi is sleeping. Click to wake up" }).click();
+  await expect(page.getByRole("button", { name: "Mochi study pet. Click to make it sleep" })).toBeVisible();
+
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

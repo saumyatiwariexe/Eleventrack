@@ -5,6 +5,7 @@ import { Repository } from "./data/repository";
 import { StudyProvider, useStudy } from "./context/StudyContext";
 import { Shell, type Page } from "./components/Shell";
 import { EntityEditor, type Editing } from "./components/EntityEditor";
+import { StudyPet } from "./components/StudyPet";
 import { Auth } from "./pages/Auth";
 import { Setup } from "./pages/Setup";
 import { Today } from "./pages/Today";
@@ -77,6 +78,7 @@ function WorkspaceApp({
       {editing && (
         <EntityEditor editing={editing} onClose={() => setEditing(null)} />
       )}
+      <StudyPet />
     </Shell>
   );
 }

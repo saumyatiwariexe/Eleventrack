@@ -17,7 +17,6 @@ import {
   goalFor,
   metGoal,
   streak,
-  hourStreak,
   bestStreak,
   mockStats,
   chapterPriority,
@@ -45,12 +44,8 @@ export function Today({
   const totals = dailyMinutes(data.study_sessions, workspace.timezone),
     goal = goalFor(data.daily_goal_history, today),
     studied = totals[today] ?? 0,
-    goalMetToday = metGoal(totals, data.daily_goal_history, today),
     days = streak(totals, data.daily_goal_history, today),
-    hourDays = hourStreak(totals, today, 60),
     best = bestStreak(totals, data.daily_goal_history),
-    streakTier = days > 0 ? "red" : hourDays > 0 ? "yellow" : "none",
-    displayDays = days > 0 ? days : hourDays,
     mocks = mockStats(data.mocks, workspace);
   const priorityRank = { High: 0, Medium: 1, Low: 2 };
   const sortTasks = (list: typeof data.tasks) =>
@@ -129,52 +124,33 @@ export function Today({
             </p>
             <div className="week-activity">
               {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map(
-                (day) => {
-                  const dayStudied = totals[day] ?? 0;
-                  const isGoalMet = metGoal(
-                    totals,
-                    data.daily_goal_history,
-                    day,
-                  );
-                  const isHourMet = dayStudied + 1e-9 >= 60;
-                  return (
-                    <div key={day} className={day === today ? "today" : ""}>
-                      <span>
-                        {new Date(day + "T12:00:00Z").toLocaleDateString(
-                          "en-IN",
-                          { weekday: "short", timeZone: "UTC" },
-                        )}
-                      </span>
-                      <div
-                        className={
-                          isGoalMet
-                            ? "day-dot met"
-                            : isHourMet
-                              ? "day-dot yellow"
-                              : dayStudied > 0
-                                ? "day-dot partial"
-                                : "day-dot"
-                        }
-                        title={`${day}: ${minutesText(dayStudied)}`}
-                      >
-                        {isGoalMet || isHourMet ? (
-                          <Check size={14} />
-                        ) : (
-                          new Date(day + "T12:00:00Z").getUTCDate()
-                        )}
-                      </div>
+                (day) => (
+                  <div key={day} className={day === today ? "today" : ""}>
+                    <span>
+                      {new Date(day + "T12:00:00Z").toLocaleDateString(
+                        "en-IN",
+                        { weekday: "short", timeZone: "UTC" },
+                      )}
+                    </span>
+                    <div
+                      className={
+                        metGoal(totals, data.daily_goal_history, day)
+                          ? "day-dot met"
+                          : (totals[day] ?? 0) > 0
+                            ? "day-dot partial"
+                            : "day-dot"
+                      }
+                      title={`${day}: ${minutesText(totals[day] ?? 0)}`}
+                    >
+                      {metGoal(totals, data.daily_goal_history, day) ? (
+                        <Check size={14} />
+                      ) : (
+                        new Date(day + "T12:00:00Z").getUTCDate()
+                      )}
                     </div>
-                  );
-                },
+                  </div>
+                ),
               )}
-            </div>
-            <div className="streak-legend">
-              <span>
-                <i className="legend-dot yellow" /> 1h+ studied
-              </span>
-              <span>
-                <i className="legend-dot red" /> Daily goal ({minutesText(goal)})
-              </span>
             </div>
           </section>
           <section className="panel task-panel">
@@ -398,39 +374,27 @@ export function Today({
               <ArrowUpRight size={18} />
             </button>
           </section>
-          <section className={`streak-card ${streakTier}`}>
+          <section className="streak-card">
             <div className="streak-icon">
               <Flame size={26} />
             </div>
             <div>
               <strong>
-                {displayDays} day{displayDays !== 1 ? "s" : ""}
+                {days} day{days !== 1 ? "s" : ""}
               </strong>
               <span>
-                {streakTier === "red"
-                  ? "Goal streak"
-                  : streakTier === "yellow"
-                    ? "1h+ study streak"
-                    : "Current study streak"}
-                {best > days ? ` · Best goal ${best}d` : ""}
+                Current study streak
+                {best > days ? ` · Best ${best}d` : ""}
               </span>
             </div>
             <p>
-              {goalMetToday
-                ? "Daily goal reached — red streak locked in."
-                : streakTier === "red"
-                  ? `${minutesText(Math.max(0, goal - studied))} left today to keep your red goal streak.`
-                  : streakTier === "yellow"
-                    ? `${studied + 1e-9 >= 60 ? "1h+ reached today (yellow streak)" : `${minutesText(Math.max(0, 60 - studied))} for 1h+ today`} · ${minutesText(Math.max(0, goal - studied))} more for your ${minutesText(goal)} red goal.`
-                    : studied > 0
-                      ? `Studied ${minutesText(studied)} today · ${minutesText(Math.max(0, 60 - studied))} to earn a 1h+ yellow streak, or ${minutesText(Math.max(0, goal - studied))} for red goal.`
-                      : `Study 1h for a yellow streak, or ${minutesText(goal)} for a red goal streak.`}
-              {streakTier === "red" && hourDays > days && (
-                <>
-                  {" "}
-                  (1h+ yellow streak: {hourDays}d)
-                </>
-              )}
+              {studied + 1e-9 >= goal
+                ? "Today’s goal met — your streak is locked in."
+                : days > 0
+                  ? `${minutesText(Math.max(0, goal - studied))} left today to reach ${minutesText(goal)} and extend your streak.`
+                  : studied > 0
+                    ? `Studied ${minutesText(studied)} today · reach ${minutesText(goal)} to earn day 1 (or adjust your goal in Settings).`
+                    : `Study ${minutesText(goal)} today to start your streak.`}
             </p>
           </section>
           <section className="panel mock-goal">
