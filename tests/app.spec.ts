@@ -376,19 +376,24 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   expect(spriteBox).toBeTruthy();
   const dragCx = spriteBox!.x + spriteBox!.width / 2;
   const dragCy = spriteBox!.y + spriteBox!.height / 2;
+  const targetY = dragCy > 350 ? dragCy - 120 : dragCy + 120;
   await page.mouse.move(dragCx, dragCy);
   await page.mouse.down();
-  await page.mouse.move(Math.max(40, dragCx - 45), Math.max(120, dragCy - 120), {
+  await page.mouse.move(Math.max(45, dragCx - 45), targetY, {
     steps: 6,
   });
   await page.mouse.up();
   const droppedBox = await awakeBtn.boundingBox();
-  expect(droppedBox && droppedBox.y < spriteBox!.y - 50).toBeTruthy();
+  expect(
+    droppedBox && Math.abs(droppedBox.y - spriteBox!.y) > 50,
+  ).toBeTruthy();
   await expect(awakeBtn).toBeVisible();
 
+  await page.waitForTimeout(300);
+  const currentBox = await awakeBtn.boundingBox();
   await page.mouse.click(
-    droppedBox!.x + droppedBox!.width / 2,
-    droppedBox!.y + droppedBox!.height / 2,
+    currentBox!.x + currentBox!.width / 2,
+    currentBox!.y + currentBox!.height / 2,
   );
   const sleepingBtn = page.getByRole("button", {
     name: "Eleven is sleeping. Drag anywhere or click to wake up",

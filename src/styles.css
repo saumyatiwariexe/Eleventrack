@@ -3682,7 +3682,7 @@ dialog::backdrop {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 80;
+  z-index: 120;
   width: 68px;
   height: 74px;
   will-change: transform;

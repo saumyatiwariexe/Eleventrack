@@ -919,21 +919,13 @@ export function StudyPet() {
         transform: `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0)`,
       }}
       data-testid="study-pet"
-      onPointerEnter={() => {
-        hoveredRef.current = true;
-        setHovered(true);
-      }}
-      onPointerLeave={() => {
-        if (!draggingRef.current) {
-          hoveredRef.current = false;
-          setHovered(false);
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") {
+          hoveredRef.current = true;
+          setHovered(true);
         }
       }}
-      onMouseEnter={() => {
-        hoveredRef.current = true;
-        setHovered(true);
-      }}
-      onMouseLeave={() => {
+      onPointerLeave={() => {
         if (!draggingRef.current) {
           hoveredRef.current = false;
           setHovered(false);
@@ -1031,7 +1023,9 @@ export function StudyPet() {
           if (drag.moved) {
             suppressClickRef.current = true;
             draggingRef.current = false;
+            hoveredRef.current = false;
             setDragging(false);
+            setHovered(false);
             if (!sleeping) {
               const droppedOn = findUiTargetAtPoint(
                 posRef.current.x + 34,
@@ -1049,21 +1043,25 @@ export function StudyPet() {
                   ];
                 setInteractionMsg(chosen);
                 setBubbleOpen(true);
+                npcStateRef.current = { mode: "chill", chillSec: 2.0 };
               } else {
                 setInteractionMsg({
                   kind: "praise",
                   text: "Ooh new spot unlocked!! Cozy vibe check ✨",
                 });
                 setBubbleOpen(true);
+                setWalking(true);
+                npcStateRef.current = { mode: "return" };
               }
-              npcStateRef.current = { mode: "chill", chillSec: 4.8 };
             }
           }
         }}
         onPointerCancel={(e) => {
           dragSessionRef.current = null;
           draggingRef.current = false;
+          hoveredRef.current = false;
           setDragging(false);
+          setHovered(false);
           try {
             e.currentTarget.releasePointerCapture(e.pointerId);
           } catch {
