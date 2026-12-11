@@ -666,12 +666,43 @@ main#main {
   font-weight: 600;
 }
 .day-dot.met {
-  background: linear-gradient(135deg, #f472b6, #db2777);
+  background: linear-gradient(135deg, #f43f5e, #dc2626);
   color: #ffffff;
+  font-weight: 800;
+}
+.day-dot.yellow {
+  background: linear-gradient(135deg, #fde047, #eab308);
+  color: #713f12;
+  font-weight: 800;
 }
 .day-dot.partial {
   background: #fce7f3;
   color: #be185d;
+}
+.streak-legend {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.streak-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.legend-dot.yellow {
+  background: #eab308;
+}
+.legend-dot.red {
+  background: #dc2626;
 }
 .week-activity .today > span {
   color: var(--pink-deep);
@@ -974,6 +1005,36 @@ main#main {
   display: grid;
   place-items: center;
   color: #be185d;
+}
+.streak-card.yellow {
+  background: linear-gradient(145deg, #fefce8 0%, #fef9c3 100%);
+  border-color: #fde047;
+}
+.streak-card.yellow .streak-icon {
+  background: linear-gradient(135deg, #fde047, #facc15);
+  color: #854d0e;
+}
+.streak-card.yellow strong {
+  color: #713f12;
+}
+.streak-card.yellow span,
+.streak-card.yellow p {
+  color: #854d0e;
+}
+.streak-card.red {
+  background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
+  border-color: #fda4af;
+}
+.streak-card.red .streak-icon {
+  background: linear-gradient(135deg, #f43f5e, #dc2626);
+  color: #ffffff;
+}
+.streak-card.red strong {
+  color: #881337;
+}
+.streak-card.red span,
+.streak-card.red p {
+  color: #9f1239;
 }
 .streak-card strong {
   display: block;

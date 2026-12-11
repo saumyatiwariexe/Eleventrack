@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   dailyMinutes,
   streak,
+  hourStreak,
   bestStreak,
   elapsed,
   mockStats,
@@ -87,6 +88,20 @@ describe("study accounting", () => {
         goals as any,
       ),
     ).toBe(3);
+    expect(
+      hourStreak(
+        { "2026-12-09": 65, "2026-12-10": 63, "2026-12-11": 20 },
+        "2026-12-11",
+        60,
+      ),
+    ).toBe(2);
+    expect(
+      streak(
+        { "2026-12-09": 65, "2026-12-10": 63 },
+        [{ effective_date: "2026-12-01", minutes: 240 }] as any,
+        "2026-12-10",
+      ),
+    ).toBe(0);
   });
   it("uses local calendar dates rather than browser timezone", () =>
     expect(dayKey(new Date("2026-12-09T20:00:00Z"), "Asia/Kolkata")).toBe(
