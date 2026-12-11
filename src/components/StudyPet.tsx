@@ -330,8 +330,8 @@ function CutePixelBunny({
       }}
     >
       {/* Soft pixel ground shadow */}
-      <rect x="7" y="24" width="10" height="1" fill="rgba(190, 24, 93, 0.16)" />
-      <rect x="6" y="25" width="12" height="1" fill="rgba(244, 114, 182, 0.1)" />
+      <rect className="pet-shadow-main" x="7" y="24" width="10" height="1" fill="rgba(190, 24, 93, 0.16)" />
+      <rect className="pet-shadow-soft" x="6" y="25" width="12" height="1" fill="rgba(244, 114, 182, 0.1)" />
 
       {/* Cute floating 2D pixel accents */}
       {!sleeping && expression === "sparkle" && (

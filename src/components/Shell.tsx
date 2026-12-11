@@ -14,6 +14,8 @@ import {
   Sparkles,
   Cloud,
   Flame,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { Brand } from "./UI";
 import { useStudy } from "../context/StudyContext";
@@ -63,9 +65,18 @@ export function Shell({
     act,
   } = useStudy();
   const [more, setMore] = useState(false);
+  const [dark, setDark] = useState(
+    () => document.documentElement.dataset.theme === "dark",
+  );
   const [pendingInvite, setPendingInvite] = useState(
     () => sessionStorage.getItem("eleventrack.invite") ?? "",
   );
+  const toggleTheme = () => {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("eleventrack.theme", next);
+    setDark(next === "dark");
+  };
   const navigate = (p: Page) => {
     onNavigate(p);
     setMore(false);
@@ -159,6 +170,15 @@ export function Shell({
               <Cloud size={15} />
               {busy ? "Saving…" : "Connected"}
             </span>
+            <button
+              type="button"
+              className="icon-button theme-toggle"
+              aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+              title={dark ? "Light theme" : "Dark theme"}
+              onClick={toggleTheme}
+            >
+              {dark ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
             <button
               className="avatar"
               aria-label="Open workspace settings"

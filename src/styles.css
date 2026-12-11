@@ -2,6 +2,7 @@
 
 :root {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color-scheme: light dark;
   color: #381b2d;
   background: #fff7fa;
   font-synthesis: none;
@@ -3888,4 +3889,309 @@ dialog::backdrop {
   .pet-bubble {
     width: 215px;
   }
+}
+
+/* ── Berry-Velvet Dark Theme ────────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #fdf2f8;
+  background: #160c14;
+  --ink: #fdf2f8;
+  --muted: #d6a9c3;
+  --green: #f472b6;
+  --pink: #f472b6;
+  --pink-deep: #f9a8d4;
+  --orchid: #c084fc;
+  --blush: #351b2f;
+  --line: #4d2642;
+  --lime: #831843;
+  --paper: #160c14;
+  --white: #22131f;
+  --shadow-sm: 0 2px 14px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  scrollbar-color: #6d3156 #160c14;
+}
+
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 92% 4%, rgba(219, 39, 119, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 8% 92%, rgba(168, 85, 247, 0.14) 0%, transparent 44%),
+    var(--paper);
+}
+
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .auth-main,
+:root[data-theme="dark"] dialog {
+  background: #1c0f19;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .daily-summary,
+:root[data-theme="dark"] .timer-panel,
+:root[data-theme="dark"] .du-card,
+:root[data-theme="dark"] .college-card,
+:root[data-theme="dark"] .setup-page .panel,
+:root[data-theme="dark"] .more-menu {
+  background: #22131f;
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .workspace-switch,
+:root[data-theme="dark"] .streak-card,
+:root[data-theme="dark"] .subject-summary,
+:root[data-theme="dark"] .syllabus-subject,
+:root[data-theme="dark"] .chapter-details,
+:root[data-theme="dark"] .mock-date,
+:root[data-theme="dark"] .focus-tips,
+:root[data-theme="dark"] .timer-lengths input,
+:root[data-theme="dark"] .invite-result input,
+:root[data-theme="dark"] .source-note,
+:root[data-theme="dark"] .tabs > button,
+:root[data-theme="dark"] .timer-tabs {
+  background: #2b1727;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .setup-note,
+:root[data-theme="dark"] .shortlist-note,
+:root[data-theme="dark"] .mock-challenge,
+:root[data-theme="dark"] .cutoff-box,
+:root[data-theme="dark"] .break-notice,
+:root[data-theme="dark"] .auth-story {
+  background: linear-gradient(135deg, #2d1428 0%, #241538 100%);
+  border-color: #5b284c;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .auth-story h1,
+:root[data-theme="dark"] .challenge-progress strong,
+:root[data-theme="dark"] .mock-challenge h2,
+:root[data-theme="dark"] .timer-digits,
+:root[data-theme="dark"] .setup-note strong,
+:root[data-theme="dark"] .shortlist-note strong {
+  color: #fdf2f8;
+}
+
+:root[data-theme="dark"] .auth-story-content > p,
+:root[data-theme="dark"] .mock-challenge p,
+:root[data-theme="dark"] .setup-note p,
+:root[data-theme="dark"] .shortlist-note p,
+:root[data-theme="dark"] .cutoff-box p,
+:root[data-theme="dark"] .cutoff-box small,
+:root[data-theme="dark"] .streak-card span,
+:root[data-theme="dark"] .streak-card p,
+:root[data-theme="dark"] .timer-footnote,
+:root[data-theme="dark"] .page-footer {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .streak-icon,
+:root[data-theme="dark"] .session-icon,
+:root[data-theme="dark"] .review-icon,
+:root[data-theme="dark"] .workspace-avatar,
+:root[data-theme="dark"] .profile-icon,
+:root[data-theme="dark"] .avatar {
+  background: #3d1d34;
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] .subject-summary.green,
+:root[data-theme="dark"] .syllabus-subject.green {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+:root[data-theme="dark"] .subject-summary.blue,
+:root[data-theme="dark"] .syllabus-subject.blue {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+:root[data-theme="dark"] .subject-summary.amber,
+:root[data-theme="dark"] .syllabus-subject.amber {
+  background: rgba(249, 115, 22, 0.14);
+  border-color: rgba(251, 146, 60, 0.35);
+}
+
+:root[data-theme="dark"] .subject-summary.purple,
+:root[data-theme="dark"] .syllabus-subject.purple {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(192, 132, 252, 0.38);
+}
+
+:root[data-theme="dark"] .badge {
+  background: #3b1c34;
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] .badge.green {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+:root[data-theme="dark"] .badge.amber {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+:root[data-theme="dark"] .badge.blue {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+:root[data-theme="dark"] .button,
+:root[data-theme="dark"] .focus-card > button {
+  background: #2f192b;
+  border-color: #5c2b4e;
+  color: #fdf2f8;
+}
+
+:root[data-theme="dark"] .button:hover,
+:root[data-theme="dark"] .focus-card > button:hover,
+:root[data-theme="dark"] .icon-button:hover,
+:root[data-theme="dark"] .tabs > button:hover,
+:root[data-theme="dark"] .nav-item:hover,
+:root[data-theme="dark"] .more-menu button:hover {
+  background: #3d1d34;
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] .tabs > button.active,
+:root[data-theme="dark"] .timer-tabs > button.active,
+:root[data-theme="dark"] .nav-item.active {
+  background: #471f3b;
+  color: #fbcfe8;
+  border-color: #db2777;
+}
+
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .field textarea,
+:root[data-theme="dark"] .search-input input,
+:root[data-theme="dark"] .search-controls > select,
+:root[data-theme="dark"] .task-check {
+  background: #1a0e17;
+  border-color: #592a4c;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .field input::placeholder,
+:root[data-theme="dark"] .search-input input::placeholder {
+  color: #9c728a;
+}
+
+:root[data-theme="dark"] dialog::backdrop {
+  background: rgba(10, 4, 9, 0.72);
+}
+
+:root[data-theme="dark"] .day-dot {
+  background: #33192d;
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .day-dot.partial {
+  background: #522042;
+  color: #fbcfe8;
+}
+
+:root[data-theme="dark"] .week-activity,
+:root[data-theme="dark"] .task-row,
+:root[data-theme="dark"] .chapter-row,
+:root[data-theme="dark"] .session-row,
+:root[data-theme="dark"] .history-row,
+:root[data-theme="dark"] .score-history > div {
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .mobile-nav {
+  background: rgba(28, 15, 25, 0.94);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .mobile-nav button {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .mobile-nav button.active {
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] .mobile-nav button.active svg {
+  background: #471f3b;
+  box-shadow: 0 0 0 6px #471f3b;
+}
+
+:root[data-theme="dark"] .error {
+  background: rgba(190, 18, 60, 0.18);
+  border-color: rgba(251, 113, 133, 0.35);
+  color: #fda4af;
+}
+
+:root[data-theme="dark"] .success {
+  background: rgba(5, 150, 105, 0.18);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+:root[data-theme="dark"] .offline-banner {
+  background: #4c1125;
+  color: #fecdd3;
+}
+
+/* ── Eleven Dark Theme Optimization ─────────────────────────────────────────── */
+:root[data-theme="dark"] .pet-bubble {
+  background: #291625;
+  border-color: #f472b6;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.56),
+    0 0 20px rgba(244, 114, 182, 0.22);
+}
+
+:root[data-theme="dark"] .pet-bubble-head > span {
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] .pet-kind,
+:root[data-theme="dark"] .pet-zzz {
+  background: #451e3b;
+  border-color: #db2777;
+  color: #fbcfe8;
+}
+
+:root[data-theme="dark"] .pet-close {
+  background: #451e3b;
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] .pet-close:hover {
+  background: #5c254d;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .pet-sprite {
+  filter: drop-shadow(0 6px 16px rgba(244, 114, 182, 0.34));
+}
+
+:root[data-theme="dark"] .study-pet.dragging .pet-sprite {
+  filter: drop-shadow(0 12px 24px rgba(244, 114, 182, 0.48));
+}
+
+:root[data-theme="dark"] .study-pet.sleeping .pet-sprite {
+  opacity: 0.9;
+  filter: drop-shadow(0 4px 12px rgba(244, 114, 182, 0.24));
+}
+
+:root[data-theme="dark"] .pet-shadow-main {
+  fill: rgba(244, 114, 182, 0.34);
+}
+
+:root[data-theme="dark"] .pet-shadow-soft {
+  fill: rgba(249, 168, 212, 0.18);
+}
+
+:root[data-theme="dark"] .pet-ui-target {
+  outline-color: rgba(244, 114, 182, 0.72);
 }

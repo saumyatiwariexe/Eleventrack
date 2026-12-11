@@ -403,6 +403,14 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await sleepingBtn.click();
   await expect(awakeBtn).toBeVisible();
 
+  // Verify dark theme toggle styles app & Eleven pet cleanly
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const darkBubbleBg = await pet
+    .locator(".pet-bubble")
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(darkBubbleBg).toBe("rgb(41, 22, 37)");
+
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
