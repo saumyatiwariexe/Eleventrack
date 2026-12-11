@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PictureInPicture2, Sparkles, X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { useStudy } from "../context/StudyContext";
 import { dailyMinutes, goalFor, metGoal, minutesText } from "../domain/logic";
 
@@ -286,12 +286,10 @@ export function StudyPet() {
   const [expression, setExpression] = useState<PetExpression>(
     () => EXPRESSIONS[Math.floor(Math.random() * EXPRESSIONS.length)],
   );
-  const [pipActive, setPipActive] = useState(false);
   const [hovered, setHovered] = useState(false);
 
   const dirRef = useRef(1);
   const tabId = useRef(Math.random().toString(36).slice(2));
-  const pipWinRef = useRef<Window | null>(null);
 
   const totals = useMemo(
     () => dailyMinutes(data.study_sessions, workspace.timezone),
@@ -374,11 +372,7 @@ export function StudyPet() {
   // Hide automatically when fullscreen is entered
   useEffect(() => {
     const check = () => {
-      const fs = isFullscreenActive();
-      setFullscreen(fs);
-      if (fs && pipWinRef.current && !pipWinRef.current.closed) {
-        pipWinRef.current.close();
-      }
+      setFullscreen(isFullscreenActive());
     };
     const mq = window.matchMedia?.("(display-mode: fullscreen)");
     document.addEventListener("fullscreenchange", check);
@@ -463,7 +457,7 @@ export function StudyPet() {
     if (sleeping || fullscreen) return;
     const remind = setInterval(() => {
       randomizeVibe(true);
-    }, 55000);
+    }, 25000);
     const express = setInterval(() => {
       setExpression((exp) => pickDifferent(EXPRESSIONS, exp));
     }, 9000);
@@ -472,90 +466,6 @@ export function StudyPet() {
       clearInterval(express);
     };
   }, [sleeping, fullscreen, randomizeVibe]);
-
-  // Update floating PiP window text whenever message or sleep changes
-  useEffect(() => {
-    const win = pipWinRef.current;
-    if (!win || win.closed) return;
-    const textEl = win.document.getElementById("pip-msg");
-    if (textEl) {
-      textEl.textContent = sleeping
-        ? "Zzz... sleeping bestie, click to wake me up"
-        : currentMessage.text;
-    }
-  }, [currentMessage, sleeping]);
-
-  const openFloatingBuddy = async () => {
-    if (pipWinRef.current && !pipWinRef.current.closed) {
-      pipWinRef.current.focus();
-      return;
-    }
-    const docPip = (
-      window as unknown as {
-        documentPictureInPicture?: {
-          requestWindow: (opts: {
-            width: number;
-            height: number;
-          }) => Promise<Window>;
-        };
-      }
-    ).documentPictureInPicture;
-
-    let win: Window | null = null;
-    try {
-      if (docPip) {
-        win = await docPip.requestWindow({ width: 290, height: 170 });
-      } else {
-        win = window.open(
-          "",
-          "eleventrack-pet",
-          "width=290,height=175,popup=yes,resizable=yes",
-        );
-      }
-    } catch {
-      return;
-    }
-    if (!win) return;
-    pipWinRef.current = win;
-    setPipActive(true);
-    win.addEventListener("pagehide", () => setPipActive(false));
-    win.document.title = "Eleven · Study Bestie";
-    win.document.body.innerHTML = `
-      <style>
-        body { margin: 0; font-family: system-ui, sans-serif; background: linear-gradient(135deg,#fdf2f8,#f5f3ff); color: #381b2d; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; padding: 12px; box-sizing: border-box; }
-        .top { display: flex; align-items: center; gap: 10px; }
-        .badge { font-size: 10px; font-weight: 800; color: #be185d; background: #fce7f3; padding: 3px 8px; border-radius: 999px; }
-        #pip-msg { font-size: 12px; font-weight: 600; line-height: 1.45; margin: 8px 0; }
-        .actions { display: flex; gap: 8px; }
-        button { flex: 1; border: 1px solid #f4b6d2; background: #fff; color: #be185d; border-radius: 9px; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-        button.primary { background: #db2777; color: #fff; border-color: #db2777; }
-      </style>
-      <div class="top">
-        <span class="badge">✨ Eleven · across tabs</span>
-      </div>
-      <div id="pip-msg"></div>
-      <div class="actions">
-        <button id="pip-next" class="primary">Next vibe</button>
-        <button id="pip-sleep">${sleeping ? "Wake up" : "Sleep"}</button>
-      </div>
-    `;
-    win.document.getElementById("pip-msg")!.textContent = sleeping
-      ? "Zzz... sleeping bestie"
-      : currentMessage.text;
-    win.document.getElementById("pip-next")?.addEventListener("click", () => {
-      syncSleep(false);
-      randomizeVibe(true);
-    });
-    win.document.getElementById("pip-sleep")?.addEventListener("click", () => {
-      setSleeping((prev) => {
-        const next = !prev;
-        localStorage.setItem(SLEEP_KEY, next ? "1" : "0");
-        const btn = win?.document.getElementById("pip-sleep");
-        if (btn) btn.textContent = next ? "Wake up" : "Sleep";
-        return next;
-      });
-    });
-  };
 
   if (fullscreen) return null;
 
@@ -593,28 +503,6 @@ export function StudyPet() {
             </button>
           </div>
           <p>{currentMessage.text}</p>
-          <div className="pet-bubble-actions">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                randomizeVibe(true);
-              }}
-            >
-              Next vibe
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                void openFloatingBuddy();
-              }}
-              title="Float Eleven in a mini window across any browser tab"
-            >
-              <PictureInPicture2 size={12} />
-              {pipActive ? "Floating" : "Float tabs"}
-            </button>
-          </div>
         </div>
       )}
       <button

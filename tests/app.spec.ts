@@ -359,11 +359,12 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await page.getByRole("button", { name: /Upcoming \(1\)/ }).click();
   await expect(page.getByText("Future task", { exact: true })).toBeVisible();
 
-  // Verify Eleven study pet renders, cycles messages, and toggles sleep/wake
+  // Verify Eleven study pet renders cleanly without manual action buttons and toggles sleep/wake
   const pet = page.getByTestId("study-pet");
   await expect(pet).toBeVisible();
   await expect(pet.getByText("Eleven", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Next vibe" }).click();
+  await expect(page.getByRole("button", { name: "Next vibe" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Float tabs/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Eleven study pet. Click to make it sleep" }).click();
   await expect(page.getByRole("button", { name: "Eleven is sleeping. Click to wake up" })).toBeVisible();
   await expect(pet.getByText("zZz")).toBeVisible();
