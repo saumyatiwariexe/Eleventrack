@@ -3680,12 +3680,12 @@ dialog::backdrop {
 
 .study-pet {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 80;
-  width: 64px;
-  height: 64px;
-  transition:
-    left 0.2s ease-out,
-    top 0.2s ease-out;
+  width: 68px;
+  height: 74px;
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -3699,14 +3699,82 @@ dialog::backdrop {
   border: 0;
   background: transparent;
   padding: 2px;
-  border-radius: 16px;
+  border-radius: 18px;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 6px 14px rgba(190, 24, 93, 0.2));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(0 6px 14px rgba(190, 24, 93, 0.18));
 }
 
-.pet-sprite:hover {
-  transform: scale(1.06);
+.pet-svg {
+  pointer-events: none;
+}
+
+.study-pet.dragging .pet-sprite {
+  cursor: grabbing;
+  transform: scale(1.08);
+  filter: drop-shadow(0 12px 22px rgba(190, 24, 93, 0.28));
+}
+
+.pet-foot-l,
+.pet-foot-r,
+.pet-arm-l,
+.pet-arm-r,
+.pet-body-group {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.study-pet.walking .pet-body-group {
+  animation: pet-walk-bob 0.55s ease-in-out infinite alternate;
+}
+
+.study-pet.walking .pet-foot-l {
+  animation: pet-step 0.55s ease-in-out infinite alternate;
+}
+
+.study-pet.walking .pet-foot-r {
+  animation: pet-step 0.55s ease-in-out infinite alternate-reverse;
+}
+
+.study-pet.walking .pet-arm-l {
+  animation: pet-swing 0.55s ease-in-out infinite alternate-reverse;
+}
+
+.study-pet.walking .pet-arm-r {
+  animation: pet-swing 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes pet-walk-bob {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes pet-step {
+  from {
+    transform: translateX(-2px) translateY(0);
+  }
+
+  to {
+    transform: translateX(2.5px) translateY(-1.5px);
+  }
+}
+
+@keyframes pet-swing {
+  from {
+    transform: rotate(-8deg);
+  }
+
+  to {
+    transform: rotate(8deg);
+  }
 }
 
 .study-pet.interacting .pet-sprite {
@@ -3717,6 +3785,7 @@ dialog::backdrop {
   from {
     transform: translateY(0);
   }
+
   to {
     transform: translateY(-4px);
   }

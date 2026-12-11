@@ -264,6 +264,22 @@ function findUiVisitTarget(
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
+function findUiTargetAtPoint(
+  cx: number,
+  cy: number,
+): { el: Element; spec: UiTargetSpec } | null {
+  for (const spec of UI_TARGETS) {
+    const nodes = document.querySelectorAll(spec.selector);
+    for (const el of nodes) {
+      const r = el.getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+        return { el, spec };
+      }
+    }
+  }
+  return null;
+}
+
 function pickDifferent<T>(items: readonly T[], current: T): T {
   if (items.length <= 1) return items[0];
   const pool = items.filter((item) => item !== current);
@@ -292,156 +308,206 @@ function isFullscreenActive(): boolean {
   );
 }
 
-function PixelBunny({
+function CutePixelBunny({
   sleeping,
   facingLeft,
-  step,
   expression,
 }: {
   sleeping: boolean;
   facingLeft: boolean;
-  step: number;
   expression: PetExpression;
 }) {
   return (
     <svg
-      width="60"
-      height="60"
-      viewBox="0 0 16 16"
+      className="pet-svg"
+      width="64"
+      height="70"
+      viewBox="0 0 24 26"
       shapeRendering="crispEdges"
       aria-hidden="true"
       style={{
-        transform: `scaleX(${facingLeft ? -1 : 1}) translateY(${sleeping ? 2 : step % 2 === 0 ? 0 : -1}px)`,
+        transform: `scaleX(${facingLeft ? -1 : 1})`,
       }}
     >
-      {/* Floating pixel accent for lively expressions */}
+      {/* Soft pixel ground shadow */}
+      <rect x="7" y="24" width="10" height="1" fill="rgba(190, 24, 93, 0.16)" />
+      <rect x="6" y="25" width="12" height="1" fill="rgba(244, 114, 182, 0.1)" />
+
+      {/* Cute floating 2D pixel accents */}
       {!sleeping && expression === "sparkle" && (
         <>
-          <rect x="14" y="2" width="1" height="1" fill="#ec4899" />
-          <rect x="13" y="3" width="3" height="1" fill="#f472b6" />
-          <rect x="14" y="4" width="1" height="1" fill="#ec4899" />
+          <rect x="2" y="3" width="1" height="1" fill="#ec4899" />
+          <rect x="1" y="4" width="3" height="1" fill="#f472b6" />
+          <rect x="2" y="5" width="1" height="1" fill="#ec4899" />
+          <rect x="21" y="2" width="1" height="1" fill="#f472b6" />
         </>
       )}
       {!sleeping && expression === "kissy" && (
         <>
-          <rect x="13" y="3" width="1" height="1" fill="#ec4899" />
-          <rect x="15" y="3" width="1" height="1" fill="#ec4899" />
-          <rect x="13" y="4" width="3" height="1" fill="#f472b6" />
-          <rect x="14" y="5" width="1" height="1" fill="#db2777" />
+          <rect x="20" y="6" width="1" height="1" fill="#ec4899" />
+          <rect x="22" y="6" width="1" height="1" fill="#ec4899" />
+          <rect x="20" y="7" width="3" height="1" fill="#f472b6" />
+          <rect x="21" y="8" width="1" height="1" fill="#db2777" />
         </>
       )}
 
-      {/* Ears */}
-      <rect x="4" y="1" width="2" height="4" fill="#fbcfe8" />
-      <rect x="5" y="2" width="1" height="3" fill="#f472b6" />
-      <rect x="10" y="1" width="2" height="4" fill="#fbcfe8" />
-      <rect x="10" y="2" width="1" height="3" fill="#f472b6" />
+      <g className="pet-body-group">
+        {/* Cute Bunny Ears (soft pastel outline + strawberry pink inner ear) */}
+        <rect x="7" y="1" width="2" height="1" fill="#e598be" />
+        <rect x="6" y="2" width="1" height="5" fill="#e598be" />
+        <rect x="9" y="2" width="1" height="5" fill="#e598be" />
+        <rect x="7" y="2" width="2" height="5" fill="#fff9fb" />
+        <rect x="7" y="3" width="1" height="4" fill="#fbcfe8" />
+        <rect x="8" y="4" width="1" height="3" fill="#f472b6" />
 
-      {/* Cute magenta bow */}
-      <rect x="9" y="3" width="1" height="2" fill="#db2777" />
-      <rect x="10" y="3" width="2" height="1" fill="#ec4899" />
-      <rect x="12" y="3" width="1" height="2" fill="#db2777" />
-      <rect x="10" y="4" width="2" height="1" fill="#be185d" />
+        <rect x="15" y="1" width="2" height="1" fill="#e598be" />
+        <rect x="14" y="2" width="1" height="5" fill="#e598be" />
+        <rect x="17" y="2" width="1" height="5" fill="#e598be" />
+        <rect x="15" y="2" width="2" height="5" fill="#fff9fb" />
+        <rect x="15" y="3" width="1" height="4" fill="#fbcfe8" />
+        <rect x="16" y="4" width="1" height="3" fill="#f472b6" />
 
-      {/* Head */}
-      <rect x="3" y="5" width="10" height="6" fill="#fff1f5" />
-      <rect x="4" y="4" width="8" height="1" fill="#fff1f5" />
-      <rect x="2" y="6" width="1" height="4" fill="#fbcfe8" />
-      <rect x="13" y="6" width="1" height="4" fill="#fbcfe8" />
+        {/* Silky magenta pixel ribbon bow */}
+        <rect x="13" y="4" width="2" height="3" fill="#ec4899" />
+        <rect x="14" y="5" width="1" height="1" fill="#f9a8d4" />
+        <rect x="17" y="4" width="2" height="3" fill="#db2777" />
+        <rect x="18" y="5" width="1" height="1" fill="#f472b6" />
+        <rect x="15" y="5" width="2" height="1" fill="#fff1f5" />
+        <rect x="15" y="6" width="2" height="1" fill="#be185d" />
+        <rect x="14" y="7" width="1" height="1" fill="#db2777" />
+        <rect x="17" y="7" width="1" height="1" fill="#be185d" />
 
-      {/* Eyes, mouth & cheeks */}
-      {sleeping ? (
-        <>
-          <rect x="5" y="7" width="2" height="1" fill="#500724" />
-          <rect x="9" y="7" width="2" height="1" fill="#500724" />
-          <rect x="4" y="8" width="2" height="1" fill="#f9a8d4" />
-          <rect x="10" y="8" width="2" height="1" fill="#f9a8d4" />
-        </>
-      ) : expression === "wink" ? (
-        <>
-          <rect x="5" y="7" width="2" height="1" fill="#381b2d" />
-          <rect x="10" y="7" width="1" height="2" fill="#381b2d" />
-          <rect x="10" y="7" width="1" height="1" fill="#ffffff" />
-          <rect x="4" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="10" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="7" y="9" width="2" height="1" fill="#ec4899" />
-        </>
-      ) : expression === "blush" ? (
-        <>
-          <rect x="5" y="7" width="1" height="1" fill="#381b2d" />
-          <rect x="6" y="8" width="1" height="1" fill="#381b2d" />
-          <rect x="10" y="7" width="1" height="1" fill="#381b2d" />
-          <rect x="9" y="8" width="1" height="1" fill="#381b2d" />
-          <rect x="3" y="9" width="3" height="1" fill="#f472b6" />
-          <rect x="10" y="9" width="3" height="1" fill="#f472b6" />
-          <rect x="7" y="9" width="2" height="1" fill="#db2777" />
-        </>
-      ) : expression === "determined" ? (
-        <>
-          <rect x="5" y="6" width="2" height="1" fill="#9d174d" />
-          <rect x="9" y="6" width="2" height="1" fill="#9d174d" />
-          <rect x="5" y="7" width="1" height="2" fill="#381b2d" />
-          <rect x="10" y="7" width="1" height="2" fill="#381b2d" />
-          <rect x="4" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="10" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="7" y="9" width="2" height="1" fill="#be185d" />
-        </>
-      ) : expression === "sparkle" ? (
-        <>
-          <rect x="5" y="7" width="2" height="2" fill="#381b2d" />
-          <rect x="5" y="7" width="1" height="1" fill="#fdf2f8" />
-          <rect x="9" y="7" width="2" height="2" fill="#381b2d" />
-          <rect x="10" y="7" width="1" height="1" fill="#fdf2f8" />
-          <rect x="4" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="10" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="7" y="9" width="2" height="1" fill="#ec4899" />
-          <rect x="7" y="10" width="2" height="1" fill="#f472b6" />
-        </>
-      ) : expression === "kissy" ? (
-        <>
-          <rect x="5" y="7" width="1" height="2" fill="#381b2d" />
-          <rect x="5" y="7" width="1" height="1" fill="#ffffff" />
-          <rect x="10" y="7" width="2" height="1" fill="#381b2d" />
-          <rect x="4" y="9" width="2" height="1" fill="#f472b6" />
-          <rect x="10" y="9" width="2" height="1" fill="#f472b6" />
-          <rect x="7" y="9" width="1" height="1" fill="#db2777" />
-          <rect x="8" y="10" width="1" height="1" fill="#ec4899" />
-        </>
-      ) : (
-        <>
-          <rect x="5" y="7" width="1" height="2" fill="#381b2d" />
-          <rect x="5" y="7" width="1" height="1" fill="#ffffff" />
-          <rect x="10" y="7" width="1" height="2" fill="#381b2d" />
-          <rect x="10" y="7" width="1" height="1" fill="#ffffff" />
-          <rect x="4" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="10" y="9" width="2" height="1" fill="#f9a8d4" />
-          <rect x="7" y="9" width="2" height="1" fill="#ec4899" />
-        </>
-      )}
+        {/* Fluffy Chibi Pixel Head */}
+        <rect x="7" y="7" width="10" height="1" fill="#e598be" />
+        <rect x="5" y="8" width="2" height="1" fill="#e598be" />
+        <rect x="17" y="8" width="2" height="1" fill="#e598be" />
+        <rect x="4" y="9" width="1" height="6" fill="#e598be" />
+        <rect x="19" y="9" width="1" height="6" fill="#e598be" />
+        <rect x="5" y="15" width="2" height="1" fill="#e598be" />
+        <rect x="17" y="15" width="2" height="1" fill="#e598be" />
+        <rect x="7" y="16" width="10" height="1" fill="#e598be" />
 
-      {/* Body & dress */}
-      <rect x="4" y="11" width="8" height="3" fill="#f472b6" />
-      <rect x="5" y="11" width="6" height="1" fill="#fbcfe8" />
-      <rect x="3" y="12" width="1" height="2" fill="#fff1f5" />
-      <rect x="12" y="12" width="1" height="2" fill="#fff1f5" />
+        <rect x="7" y="8" width="10" height="8" fill="#fff9fb" />
+        <rect x="5" y="9" width="14" height="6" fill="#fff9fb" />
+        <rect x="6" y="14" width="12" height="1" fill="#ffeaf2" />
+        <rect x="7" y="15" width="10" height="1" fill="#ffeaf2" />
 
-      {/* Pixel feet */}
-      {sleeping ? (
-        <>
-          <rect x="4" y="14" width="3" height="1" fill="#f9a8d4" />
-          <rect x="9" y="14" width="3" height="1" fill="#f9a8d4" />
-        </>
-      ) : step % 2 === 0 ? (
-        <>
-          <rect x="5" y="14" width="2" height="1" fill="#fbcfe8" />
-          <rect x="9" y="14" width="2" height="1" fill="#fbcfe8" />
-        </>
-      ) : (
-        <>
-          <rect x="4" y="14" width="2" height="1" fill="#fbcfe8" />
-          <rect x="10" y="14" width="2" height="1" fill="#fbcfe8" />
-        </>
-      )}
+        {/* Rosy 2D Pixel Blush */}
+        <rect
+          x="6"
+          y="13"
+          width={expression === "blush" ? 3 : 2}
+          height="1"
+          fill={expression === "blush" ? "#f472b6" : "#f9a8d4"}
+        />
+        <rect
+          x={expression === "blush" ? 15 : 16}
+          y="13"
+          width={expression === "blush" ? 3 : 2}
+          height="1"
+          fill={expression === "blush" ? "#f472b6" : "#f9a8d4"}
+        />
+
+        {/* Expressive 2D Pixel Face */}
+        {sleeping ? (
+          <>
+            <rect x="7" y="12" width="3" height="1" fill="#6b2146" />
+            <rect x="14" y="12" width="3" height="1" fill="#6b2146" />
+            <rect x="11" y="14" width="2" height="1" fill="#ec4899" />
+          </>
+        ) : expression === "wink" ? (
+          <>
+            <rect x="8" y="10" width="2" height="1" fill="#4a1936" />
+            <rect x="7" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="10" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="14" y="10" width="2" height="3" fill="#4a1936" />
+            <rect x="14" y="10" width="1" height="1" fill="#ffffff" />
+            <rect x="15" y="12" width="1" height="1" fill="#fbcfe8" />
+            <rect x="11" y="13" width="2" height="1" fill="#ec4899" />
+          </>
+        ) : expression === "blush" ? (
+          <>
+            <rect x="8" y="10" width="2" height="1" fill="#4a1936" />
+            <rect x="7" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="10" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="14" y="10" width="2" height="1" fill="#4a1936" />
+            <rect x="13" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="16" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="11" y="13" width="2" height="1" fill="#db2777" />
+            <rect x="11" y="14" width="2" height="1" fill="#f472b6" />
+          </>
+        ) : expression === "determined" ? (
+          <>
+            <rect x="7" y="9" width="2" height="1" fill="#be185d" />
+            <rect x="15" y="9" width="2" height="1" fill="#be185d" />
+            <rect x="8" y="10" width="2" height="3" fill="#4a1936" />
+            <rect x="8" y="10" width="1" height="1" fill="#ffffff" />
+            <rect x="14" y="10" width="2" height="3" fill="#4a1936" />
+            <rect x="14" y="10" width="1" height="1" fill="#ffffff" />
+            <rect x="11" y="13" width="2" height="1" fill="#db2777" />
+          </>
+        ) : expression === "sparkle" ? (
+          <>
+            <rect x="8" y="10" width="2" height="3" fill="#4a1936" />
+            <rect x="8" y="10" width="1" height="1" fill="#ffffff" />
+            <rect x="9" y="12" width="1" height="1" fill="#f9a8d4" />
+            <rect x="14" y="10" width="2" height="3" fill="#4a1936" />
+            <rect x="14" y="10" width="1" height="1" fill="#ffffff" />
+            <rect x="15" y="12" width="1" height="1" fill="#f9a8d4" />
+            <rect x="11" y="13" width="2" height="2" fill="#f472b6" />
+          </>
+        ) : expression === "kissy" ? (
+          <>
+            <rect x="7" y="10" width="1" height="1" fill="#4a1936" />
+            <rect x="8" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="7" y="12" width="1" height="1" fill="#4a1936" />
+            <rect x="16" y="10" width="1" height="1" fill="#4a1936" />
+            <rect x="15" y="11" width="1" height="1" fill="#4a1936" />
+            <rect x="16" y="12" width="1" height="1" fill="#4a1936" />
+            <rect x="11" y="13" width="2" height="1" fill="#db2777" />
+            <rect x="12" y="14" width="1" height="1" fill="#ec4899" />
+          </>
+        ) : (
+          <>
+            <rect x="8" y="10" width="2" height="3" fill="#4a1936" />
+            <rect x="8" y="10" width="1" height="1" fill="#ffffff" />
+            <rect x="9" y="12" width="1" height="1" fill="#fbcfe8" />
+            <rect x="14" y="10" width="2" height="3" fill="#4a1936" />
+            <rect x="14" y="10" width="1" height="1" fill="#ffffff" />
+            <rect x="15" y="12" width="1" height="1" fill="#fbcfe8" />
+            <rect x="11" y="13" width="2" height="1" fill="#ec4899" />
+          </>
+        )}
+
+        {/* Cute fluffy tail peeking behind */}
+        <rect x="5" y="19" width="2" height="2" fill="#fff9fb" />
+
+        {/* Cozy Strawberry-Pink Pastel Dress + White Collar */}
+        <rect x="7" y="17" width="10" height="4" fill="#f472b6" />
+        <rect x="6" y="20" width="12" height="2" fill="#ec4899" />
+        <rect x="9" y="17" width="6" height="1" fill="#fff9fb" />
+        <rect x="11" y="19" width="2" height="1" fill="#fff1f5" />
+
+        {/* Animated Pixel Paws (Arms) */}
+        <g className="pet-arm-l">
+          <rect x="5" y="17" width="2" height="2" fill="#fff9fb" />
+          <rect x="5" y="19" width="2" height="1" fill="#e598be" />
+        </g>
+        <g className="pet-arm-r">
+          <rect x="17" y="17" width="2" height="2" fill="#fff9fb" />
+          <rect x="17" y="19" width="2" height="1" fill="#e598be" />
+        </g>
+
+        {/* Animated 2D Pixel Feet */}
+        <g className="pet-foot-l">
+          <rect x="8" y="22" width="3" height="2" fill="#fff9fb" />
+          <rect x="8" y="23" width="3" height="1" fill="#e598be" />
+        </g>
+        <g className="pet-foot-r">
+          <rect x="13" y="22" width="3" height="2" fill="#fff9fb" />
+          <rect x="13" y="23" width="3" height="1" fill="#e598be" />
+        </g>
+      </g>
     </svg>
   );
 }
@@ -452,15 +518,8 @@ export function StudyPet() {
     () => localStorage.getItem(SLEEP_KEY) === "1",
   );
   const [fullscreen, setFullscreen] = useState(isFullscreenActive);
-  const [pos, setPos] = useState(() => {
-    const { minX, maxX, floorY } = viewportBounds();
-    return {
-      x: Math.max(minX, Math.min(maxX, 260)),
-      y: floorY,
-    };
-  });
   const [facingLeft, setFacingLeft] = useState(false);
-  const [step, setStep] = useState(0);
+  const [walking, setWalking] = useState(false);
   const [bubbleOpen, setBubbleOpen] = useState(true);
   const [msgIdx, setMsgIdx] = useState(() =>
     Math.floor(Math.random() * STATIC_MESSAGES.length),
@@ -471,14 +530,38 @@ export function StudyPet() {
     () => EXPRESSIONS[Math.floor(Math.random() * EXPRESSIONS.length)],
   );
   const [hovered, setHovered] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [bubbleLayout, setBubbleLayout] = useState({ left: false, below: false });
 
+  const initialPos = useMemo(() => {
+    const { minX, maxX, floorY } = viewportBounds();
+    return {
+      x: Math.max(minX, Math.min(maxX, 260)),
+      y: floorY,
+    };
+  }, []);
+
+  const petRef = useRef<HTMLDivElement | null>(null);
   const dirRef = useRef(1);
-  const posRef = useRef(pos);
-  posRef.current = pos;
+  const posRef = useRef(initialPos);
+  const hoveredRef = useRef(false);
+  const draggingRef = useRef(false);
+  const dragSessionRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+  const interactingRef = useRef(false);
+  const bubbleLayoutRef = useRef({ left: false, below: false });
   const tabId = useRef(Math.random().toString(36).slice(2));
   const highlightedElRef = useRef<Element | null>(null);
   const npcStateRef = useRef<
-    | { mode: "patrol"; stepsUntilVisit: number }
+    | { mode: "patrol"; visitTimer: number }
+    | { mode: "chill"; chillSec: number }
     | {
         mode: "visit";
         targetX: number;
@@ -486,16 +569,36 @@ export function StudyPet() {
         el: Element;
         spec: UiTargetSpec;
         arrived: boolean;
-        pauseTicks: number;
+        pauseSec: number;
       }
     | { mode: "return" }
-  >({ mode: "patrol", stepsUntilVisit: 6 });
+  >({ mode: "patrol", visitTimer: 12 });
+
+  const syncDomPosition = useCallback((nx: number, ny: number) => {
+    posRef.current = { x: nx, y: ny };
+    if (petRef.current) {
+      petRef.current.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+    }
+    const bubbleWidth =
+      typeof window !== "undefined" && window.innerWidth <= 850 ? 215 : 245;
+    const nextLeft =
+      typeof window !== "undefined" && nx + bubbleWidth > window.innerWidth - 16;
+    const nextBelow = ny < 185;
+    if (
+      nextLeft !== bubbleLayoutRef.current.left ||
+      nextBelow !== bubbleLayoutRef.current.below
+    ) {
+      bubbleLayoutRef.current = { left: nextLeft, below: nextBelow };
+      setBubbleLayout({ left: nextLeft, below: nextBelow });
+    }
+  }, []);
 
   const clearUiHighlight = useCallback(() => {
     if (highlightedElRef.current) {
       highlightedElRef.current.classList.remove("pet-ui-target");
       highlightedElRef.current = null;
     }
+    interactingRef.current = false;
     setInteracting(false);
   }, []);
 
@@ -591,11 +694,12 @@ export function StudyPet() {
       setFullscreen(fs);
       if (fs) clearUiHighlight();
       const { minX, maxX, minY, floorY } = viewportBounds();
-      setPos((p) => ({
-        x: Math.max(minX, Math.min(maxX, p.x)),
-        y: Math.max(minY, Math.min(floorY, p.y)),
-      }));
+      syncDomPosition(
+        Math.max(minX, Math.min(maxX, posRef.current.x)),
+        Math.max(minY, Math.min(floorY, posRef.current.y)),
+      );
     };
+    syncDomPosition(posRef.current.x, posRef.current.y);
     const mq = window.matchMedia?.("(display-mode: fullscreen)");
     document.addEventListener("fullscreenchange", check);
     window.addEventListener("resize", check);
@@ -606,7 +710,7 @@ export function StudyPet() {
       mq?.removeEventListener?.("change", check);
       clearUiHighlight();
     };
-  }, [clearUiHighlight]);
+  }, [clearUiHighlight, syncDomPosition]);
 
   // Cross-tab sync via BroadcastChannel + storage
   useEffect(() => {
@@ -623,10 +727,10 @@ export function StudyPet() {
           }
         } else if (ev.data?.type === "hop" && typeof ev.data.x === "number") {
           const { minX, maxX, floorY } = viewportBounds();
-          setPos({
-            x: Math.max(minX, Math.min(maxX, ev.data.x)),
-            y: floorY,
-          });
+          syncDomPosition(
+            Math.max(minX, Math.min(maxX, ev.data.x)),
+            floorY,
+          );
           setFacingLeft(Boolean(ev.data.facingLeft));
         }
       };
@@ -641,48 +745,66 @@ export function StudyPet() {
       ch?.close();
       window.removeEventListener("storage", onStorage);
     };
-  }, [clearUiHighlight]);
+  }, [clearUiHighlight, syncDomPosition]);
 
-  // NPC patrol (one side then back again) + walk to interact with UI elements
+  // Smooth 60fps continuous NPC patrol (side-to-side) + walk to UI elements
   useEffect(() => {
-    if (sleeping || fullscreen || hovered) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (sleeping || fullscreen || hovered || dragging) {
+      setWalking(false);
+      return;
+    }
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setWalking(false);
+      return;
+    }
 
-    const tick = setInterval(() => {
+    let raf = 0;
+    let lastTime = performance.now();
+    setWalking(npcStateRef.current.mode !== "chill");
+
+    const frame = (now: number) => {
+      if (hoveredRef.current || draggingRef.current) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
       const { minX, maxX, floorY } = viewportBounds();
       const state = npcStateRef.current;
       const cur = posRef.current;
 
-      if (state.mode === "visit") {
+      if (state.mode === "chill") {
+        state.chillSec -= dt;
+        if (state.chillSec <= 0) {
+          clearUiHighlight();
+          setWalking(true);
+          npcStateRef.current = { mode: "return" };
+        }
+      } else if (state.mode === "visit") {
         if (!document.body.contains(state.el)) {
           clearUiHighlight();
           setInteractionMsg(null);
+          setWalking(true);
           npcStateRef.current = { mode: "return" };
+          raf = requestAnimationFrame(frame);
           return;
         }
         const dx = state.targetX - cur.x;
         const dy = state.targetY - cur.y;
         const dist = Math.hypot(dx, dy);
 
-        if (!state.arrived && dist > 6) {
-          setStep((s) => s + 1);
-          if (Math.abs(dx) > 2) setFacingLeft(dx < 0);
-          const stepLen = 24;
-          const ratio = Math.min(1, stepLen / dist);
-          setPos({
-            x: Math.round(cur.x + dx * ratio),
-            y: Math.round(cur.y + dy * ratio),
-          });
-          return;
-        }
-
-        if (!state.arrived) {
+        if (!state.arrived && dist > 2) {
+          setFacingLeft(dx < 0);
+          const speed = 72;
+          const ratio = Math.min(1, (speed * dt) / dist);
+          syncDomPosition(cur.x + dx * ratio, cur.y + dy * ratio);
+        } else if (!state.arrived) {
           state.arrived = true;
-          state.pauseTicks = 0;
-          setPos({ x: state.targetX, y: state.targetY });
+          state.pauseSec = 0;
+          syncDomPosition(state.targetX, state.targetY);
           clearUiHighlight();
           state.el.classList.add("pet-ui-target");
           highlightedElRef.current = state.el;
+          setWalking(false);
+          interactingRef.current = true;
           setInteracting(true);
           setExpression(state.spec.expression);
           const chosen =
@@ -691,99 +813,96 @@ export function StudyPet() {
             ];
           setInteractionMsg(chosen);
           setBubbleOpen(true);
-          return;
+        } else {
+          state.pauseSec += dt;
+          if (state.pauseSec >= 6.5) {
+            interactingRef.current = false;
+            clearUiHighlight();
+            setWalking(true);
+            npcStateRef.current = { mode: "return" };
+          }
         }
-
-        state.pauseTicks += 1;
-        setStep((s) => s + 1);
-        if (state.pauseTicks >= 6) {
-          clearUiHighlight();
-          npcStateRef.current = { mode: "return" };
-        }
-        return;
-      }
-
-      if (state.mode === "return") {
+      } else if (state.mode === "return") {
         const dy = floorY - cur.y;
-        if (Math.abs(dy) <= 6) {
-          setPos({ x: cur.x, y: floorY });
-          setInteractionMsg(null);
+        if (Math.abs(dy) <= 2) {
+          syncDomPosition(cur.x, floorY);
           dirRef.current = cur.x > (minX + maxX) / 2 ? -1 : 1;
           setFacingLeft(dirRef.current < 0);
           npcStateRef.current = {
             mode: "patrol",
-            stepsUntilVisit: 6 + Math.floor(Math.random() * 6),
-          };
-          return;
-        }
-        setStep((s) => s + 1);
-        const stepY = Math.sign(dy) * Math.min(24, Math.abs(dy));
-        const nextX = Math.max(
-          minX,
-          Math.min(maxX, cur.x + dirRef.current * 10),
-        );
-        setFacingLeft(dirRef.current < 0);
-        setPos({ x: nextX, y: Math.round(cur.y + stepY) });
-        return;
-      }
-
-      // Patrol side to side like a 2D NPC
-      setStep((s) => s + 1);
-      let nextX = cur.x + dirRef.current * 24;
-      if (nextX >= maxX) {
-        nextX = maxX;
-        dirRef.current = -1;
-        setFacingLeft(true);
-        try {
-          const ch = new BroadcastChannel(PET_CHANNEL);
-          ch.postMessage({
-            type: "hop",
-            x: minX,
-            facingLeft: false,
-            sender: tabId.current,
-          });
-          ch.close();
-        } catch {
-          /* ignore */
-        }
-      } else if (nextX <= minX) {
-        nextX = minX;
-        dirRef.current = 1;
-        setFacingLeft(false);
-      }
-      setPos({ x: nextX, y: floorY });
-
-      state.stepsUntilVisit -= 1;
-      if (state.stepsUntilVisit <= 0) {
-        const visit = findUiVisitTarget(highlightedElRef.current);
-        if (visit) {
-          npcStateRef.current = {
-            mode: "visit",
-            targetX: visit.x,
-            targetY: visit.y,
-            el: visit.el,
-            spec: visit.spec,
-            arrived: false,
-            pauseTicks: 0,
+            visitTimer: 22 + Math.random() * 12,
           };
         } else {
-          state.stepsUntilVisit = 5;
+          const vy = Math.sign(dy) * Math.min(68 * dt, Math.abs(dy));
+          const vx = Math.max(
+            minX,
+            Math.min(maxX, cur.x + dirRef.current * 28 * dt),
+          );
+          setFacingLeft(dirRef.current < 0);
+          syncDomPosition(vx, cur.y + vy);
+        }
+      } else {
+        let nextX = cur.x + dirRef.current * 52 * dt;
+        if (nextX >= maxX) {
+          nextX = maxX;
+          dirRef.current = -1;
+          setFacingLeft(true);
+          try {
+            const ch = new BroadcastChannel(PET_CHANNEL);
+            ch.postMessage({
+              type: "hop",
+              x: minX,
+              facingLeft: false,
+              sender: tabId.current,
+            });
+            ch.close();
+          } catch {
+            /* ignore */
+          }
+        } else if (nextX <= minX) {
+          nextX = minX;
+          dirRef.current = 1;
+          setFacingLeft(false);
+        }
+        syncDomPosition(nextX, floorY);
+
+        state.visitTimer -= dt;
+        if (state.visitTimer <= 0) {
+          const visit = findUiVisitTarget(highlightedElRef.current);
+          if (visit) {
+            npcStateRef.current = {
+              mode: "visit",
+              targetX: visit.x,
+              targetY: visit.y,
+              el: visit.el,
+              spec: visit.spec,
+              arrived: false,
+              pauseSec: 0,
+            };
+          } else {
+            state.visitTimer = 4;
+          }
         }
       }
-    }, 620);
 
-    return () => clearInterval(tick);
-  }, [sleeping, fullscreen, hovered, clearUiHighlight]);
+      raf = requestAnimationFrame(frame);
+    };
 
-  // Random expressions & random reminders/praise while awake
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [sleeping, fullscreen, hovered, dragging, clearUiHighlight, syncDomPosition]);
+
+  // Random expressions & calm reminders/praise while awake
   useEffect(() => {
     if (sleeping || fullscreen) return;
     const remind = setInterval(() => {
-      randomizeVibe(true);
-    }, 25000);
+      if (!interactingRef.current) randomizeVibe(true);
+    }, 50000);
     const express = setInterval(() => {
-      setExpression((exp) => pickDifferent(EXPRESSIONS, exp));
-    }, 9000);
+      if (!interactingRef.current) {
+        setExpression((exp) => pickDifferent(EXPRESSIONS, exp));
+      }
+    }, 14000);
     return () => {
       clearInterval(remind);
       clearInterval(express);
@@ -792,23 +911,38 @@ export function StudyPet() {
 
   if (fullscreen) return null;
 
-  const bubbleWidth =
-    typeof window !== "undefined" && window.innerWidth <= 850 ? 215 : 245;
-  const bubbleOnLeft =
-    typeof window !== "undefined" && pos.x + bubbleWidth > window.innerWidth - 16;
-  const bubbleBelow = pos.y < 185;
-
   return (
     <div
-      className={`study-pet ${sleeping ? "sleeping" : ""} ${interacting ? "interacting" : ""}`}
-      style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
+      ref={petRef}
+      className={`study-pet ${walking ? "walking" : ""} ${sleeping ? "sleeping" : ""} ${interacting ? "interacting" : ""} ${dragging ? "dragging" : ""}`}
+      style={{
+        transform: `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0)`,
+      }}
       data-testid="study-pet"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onPointerEnter={() => {
+        hoveredRef.current = true;
+        setHovered(true);
+      }}
+      onPointerLeave={() => {
+        if (!draggingRef.current) {
+          hoveredRef.current = false;
+          setHovered(false);
+        }
+      }}
+      onMouseEnter={() => {
+        hoveredRef.current = true;
+        setHovered(true);
+      }}
+      onMouseLeave={() => {
+        if (!draggingRef.current) {
+          hoveredRef.current = false;
+          setHovered(false);
+        }
+      }}
     >
       {!sleeping && bubbleOpen && (
         <div
-          className={`pet-bubble ${bubbleOnLeft ? "align-right" : ""} ${bubbleBelow ? "below" : ""}`}
+          className={`pet-bubble ${bubbleLayout.left ? "align-right" : ""} ${bubbleLayout.below ? "below" : ""}`}
           role="status"
         >
           <div className="pet-bubble-head">
@@ -836,11 +970,111 @@ export function StudyPet() {
         className="pet-sprite"
         aria-label={
           sleeping
-            ? "Eleven is sleeping. Click to wake up"
-            : "Eleven study pet. Click to make it sleep"
+            ? "Eleven is sleeping. Drag anywhere or click to wake up"
+            : "Eleven study pet. Drag anywhere or click to make it sleep"
         }
-        title={sleeping ? "Click to wake Eleven up" : "Click to put Eleven to sleep"}
+        title={
+          sleeping
+            ? "Drag anywhere or click to wake Eleven up"
+            : "Drag anywhere or click to put Eleven to sleep"
+        }
+        onPointerDown={(e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          dragSessionRef.current = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            originX: posRef.current.x,
+            originY: posRef.current.y,
+            moved: false,
+          };
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            /* optional */
+          }
+        }}
+        onPointerMove={(e) => {
+          const drag = dragSessionRef.current;
+          if (!drag || drag.pointerId !== e.pointerId) return;
+          const dx = e.clientX - drag.startX;
+          const dy = e.clientY - drag.startY;
+          if (!drag.moved && Math.hypot(dx, dy) > 6) {
+            drag.moved = true;
+            draggingRef.current = true;
+            setDragging(true);
+            setWalking(false);
+            clearUiHighlight();
+            if (!sleeping) setExpression("sparkle");
+          }
+          if (!drag.moved) return;
+          if (Math.abs(dx) > 4) setFacingLeft(dx < 0);
+          const nx = Math.max(
+            8,
+            Math.min(window.innerWidth - 76, drag.originX + dx),
+          );
+          const ny = Math.max(
+            52,
+            Math.min(window.innerHeight - 80, drag.originY + dy),
+          );
+          syncDomPosition(nx, ny);
+        }}
+        onPointerUp={(e) => {
+          const drag = dragSessionRef.current;
+          if (!drag || drag.pointerId !== e.pointerId) return;
+          dragSessionRef.current = null;
+          try {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {
+            /* optional */
+          }
+          if (drag.moved) {
+            suppressClickRef.current = true;
+            draggingRef.current = false;
+            setDragging(false);
+            if (!sleeping) {
+              const droppedOn = findUiTargetAtPoint(
+                posRef.current.x + 34,
+                posRef.current.y + 37,
+              );
+              if (droppedOn) {
+                droppedOn.el.classList.add("pet-ui-target");
+                highlightedElRef.current = droppedOn.el;
+                interactingRef.current = true;
+                setInteracting(true);
+                setExpression(droppedOn.spec.expression);
+                const chosen =
+                  droppedOn.spec.messages[
+                    Math.floor(Math.random() * droppedOn.spec.messages.length)
+                  ];
+                setInteractionMsg(chosen);
+                setBubbleOpen(true);
+              } else {
+                setInteractionMsg({
+                  kind: "praise",
+                  text: "Ooh new spot unlocked!! Cozy vibe check ✨",
+                });
+                setBubbleOpen(true);
+              }
+              npcStateRef.current = { mode: "chill", chillSec: 4.8 };
+            }
+          }
+        }}
+        onPointerCancel={(e) => {
+          dragSessionRef.current = null;
+          draggingRef.current = false;
+          setDragging(false);
+          try {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {
+            /* optional */
+          }
+        }}
         onClick={() => {
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+          }
           const next = !sleeping;
           syncSleep(next);
           if (!next) randomizeVibe(true);
@@ -851,10 +1085,9 @@ export function StudyPet() {
             zZz
           </span>
         )}
-        <PixelBunny
+        <CutePixelBunny
           sleeping={sleeping}
           facingLeft={facingLeft}
-          step={step}
           expression={expression}
         />
       </button>

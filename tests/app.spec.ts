@@ -369,11 +369,34 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await page.waitForTimeout(800);
   const movedBox = await pet.boundingBox();
   expect(startBox && movedBox && movedBox.x !== startBox.x).toBeTruthy();
-  await page.getByRole("button", { name: "Eleven study pet. Click to make it sleep" }).click();
-  await expect(page.getByRole("button", { name: "Eleven is sleeping. Click to wake up" })).toBeVisible();
+  const awakeBtn = page.getByRole("button", {
+    name: "Eleven study pet. Drag anywhere or click to make it sleep",
+  });
+  const spriteBox = await awakeBtn.boundingBox();
+  expect(spriteBox).toBeTruthy();
+  const dragCx = spriteBox!.x + spriteBox!.width / 2;
+  const dragCy = spriteBox!.y + spriteBox!.height / 2;
+  await page.mouse.move(dragCx, dragCy);
+  await page.mouse.down();
+  await page.mouse.move(Math.max(40, dragCx - 45), Math.max(120, dragCy - 120), {
+    steps: 6,
+  });
+  await page.mouse.up();
+  const droppedBox = await awakeBtn.boundingBox();
+  expect(droppedBox && droppedBox.y < spriteBox!.y - 50).toBeTruthy();
+  await expect(awakeBtn).toBeVisible();
+
+  await page.mouse.click(
+    droppedBox!.x + droppedBox!.width / 2,
+    droppedBox!.y + droppedBox!.height / 2,
+  );
+  const sleepingBtn = page.getByRole("button", {
+    name: "Eleven is sleeping. Drag anywhere or click to wake up",
+  });
+  await expect(sleepingBtn).toBeVisible();
   await expect(pet.getByText("zZz")).toBeVisible();
-  await page.getByRole("button", { name: "Eleven is sleeping. Click to wake up" }).click();
-  await expect(page.getByRole("button", { name: "Eleven study pet. Click to make it sleep" })).toBeVisible();
+  await sleepingBtn.click();
+  await expect(awakeBtn).toBeVisible();
 
   expect(
     await page.evaluate(
