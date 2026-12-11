@@ -27,7 +27,7 @@ export function dailyMinutes(
   sessions: Pick<StudySession, "segments">[],
   timezone: string,
 ) {
-  const totals: Record<string, number> = {};
+  const msTotals: Record<string, number> = {};
   for (const session of sessions)
     for (const s of session.segments) {
       let start = Date.parse(s.start);
@@ -52,10 +52,14 @@ export function dailyMinutes(
           }
           boundary = hi;
         }
-        totals[key] = (totals[key] ?? 0) + (boundary - start) / 60000;
+        msTotals[key] = (msTotals[key] ?? 0) + (boundary - start);
         start = boundary;
       }
     }
+  const totals: Record<string, number> = {};
+  for (const [key, ms] of Object.entries(msTotals)) {
+    totals[key] = ms / 60000;
+  }
   return totals;
 }
 export function goalFor(
@@ -69,6 +73,13 @@ export function goalFor(
       ?.minutes ?? 60
   );
 }
+export function metGoal(
+  totals: Record<string, number>,
+  goals: Pick<Goal, "effective_date" | "minutes">[],
+  day: string,
+) {
+  return (totals[day] ?? 0) + 1e-9 >= goalFor(goals, day);
+}
 export function streak(
   totals: Record<string, number>,
   goals: Pick<Goal, "effective_date" | "minutes">[],
@@ -76,12 +87,29 @@ export function streak(
 ) {
   let day = today,
     count = 0;
-  if ((totals[day] ?? 0) < goalFor(goals, day)) day = addDays(day, -1);
-  while ((totals[day] ?? 0) >= goalFor(goals, day)) {
+  if (!metGoal(totals, goals, day)) day = addDays(day, -1);
+  while (metGoal(totals, goals, day)) {
     count++;
     day = addDays(day, -1);
   }
   return count;
+}
+export function bestStreak(
+  totals: Record<string, number>,
+  goals: Pick<Goal, "effective_date" | "minutes">[],
+) {
+  const qualifying = Object.keys(totals)
+    .filter((d) => metGoal(totals, goals, d))
+    .sort();
+  let best = 0;
+  let run = 0;
+  let prev = "";
+  for (const day of qualifying) {
+    run = prev && addDays(prev, 1) === day ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = day;
+  }
+  return best;
 }
 export function segmentSeconds(segments: Segment[]) {
   return segments.reduce(
@@ -156,7 +184,7 @@ export function clockText(seconds: number) {
 }
 export function minutesText(minutes: number) {
   if (minutes > 0 && minutes < 1) return "< 1m";
-  const m = Math.floor(minutes);
+  const m = Math.floor(minutes + 1e-9);
   return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
 }
 const fallbackTimezones = [

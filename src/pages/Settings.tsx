@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Users, Copy, Plus, Check, Trash2 } from "lucide-react";
 import { useStudy } from "../context/StudyContext";
 import { supabase } from "../data/supabase";
-import { goalFor, addDays, supportedTimezones } from "../domain/logic";
+import { goalFor, supportedTimezones } from "../domain/logic";
 import { PageHeading, Badge, Modal } from "../components/UI";
 import type { Activity, Member, PendingInvite } from "../domain/types";
 
@@ -21,7 +21,7 @@ export function Settings({ onNewWorkspace }: { onNewWorkspace: () => void }) {
     [dirty, setDirty] = useState(false),
     [baseline, setBaseline] = useState(workspace),
     [minutes, setMinutes] = useState(goalFor(data.daily_goal_history, today)),
-    [effective, setEffective] = useState(addDays(today, 1)),
+    [effective, setEffective] = useState(today),
     [email, setEmail] = useState(""),
     [invite, setInvite] = useState(""),
     [joinCode, setJoinCode] = useState(
@@ -224,15 +224,15 @@ export function Settings({ onNewWorkspace }: { onNewWorkspace: () => void }) {
             <h2>A sustainable daily goal</h2>
             <p className="muted">
               Current goal: {goalFor(data.daily_goal_history, today)} minutes.
-              New goals apply from a future date; past streaks keep their
+              Apply changes from today or a future date; past streaks keep their
               original goals.
             </p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 setError("");
-                if (effective <= today) {
-                  setError("Choose tomorrow or a later date for a new goal.");
+                if (effective < today) {
+                  setError("Choose today or a later date for a new goal.");
                   return;
                 }
                 const existing = data.daily_goal_history.find(
@@ -261,7 +261,7 @@ export function Settings({ onNewWorkspace }: { onNewWorkspace: () => void }) {
                   <span>Applies from</span>
                   <input
                     type="date"
-                    min={addDays(today, 1)}
+                    min={today}
                     required
                     value={effective}
                     onChange={(e) => setEffective(e.target.value)}

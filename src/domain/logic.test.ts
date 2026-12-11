@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   dailyMinutes,
   streak,
+  bestStreak,
   elapsed,
   mockStats,
   dayKey,
@@ -57,6 +58,33 @@ describe("study accounting", () => {
         { "2026-12-08": 30, "2026-12-09": 40, "2026-12-10": 60 },
         goals as any,
         "2026-12-10",
+      ),
+    ).toBe(3);
+  });
+  it("avoids floating-point undercounting across multi-segment sessions and computes bestStreak", () => {
+    const totals = dailyMinutes(
+      [
+        {
+          segments: [
+            { start: "2026-12-10T06:00:00Z", end: "2026-12-10T06:11:40Z" }, // 700s
+            { start: "2026-12-10T07:00:00Z", end: "2026-12-10T07:18:20Z" }, // 1100s -> total exactly 30m
+          ],
+        },
+      ] as any,
+      "Asia/Kolkata",
+    );
+    const goals = [{ effective_date: "2026-12-01", minutes: 30 }];
+    expect(minutesText(totals["2026-12-10"])).toBe("30m");
+    expect(streak(totals, goals as any, "2026-12-10")).toBe(1);
+    expect(
+      bestStreak(
+        {
+          "2026-12-01": 30,
+          "2026-12-02": 30,
+          "2026-12-03": 30,
+          "2026-12-09": 30,
+        },
+        goals as any,
       ),
     ).toBe(3);
   });

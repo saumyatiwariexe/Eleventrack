@@ -15,7 +15,9 @@ import {
   addDays,
   dailyMinutes,
   goalFor,
+  metGoal,
   streak,
+  bestStreak,
   mockStats,
   chapterPriority,
   minutesText,
@@ -43,6 +45,7 @@ export function Today({
     goal = goalFor(data.daily_goal_history, today),
     studied = totals[today] ?? 0,
     days = streak(totals, data.daily_goal_history, today),
+    best = bestStreak(totals, data.daily_goal_history),
     mocks = mockStats(data.mocks, workspace);
   const priorityRank = { High: 0, Medium: 1, Low: 2 };
   const sortTasks = (list: typeof data.tasks) =>
@@ -101,7 +104,9 @@ export function Today({
               <Clock3 size={18} />
               <span>Today’s focus</span>
               <Badge color="green">
-                {studied >= goal ? "Goal reached" : "Keep going"}
+                {metGoal(totals, data.daily_goal_history, today)
+                  ? "Goal reached"
+                  : "Keep going"}
               </Badge>
             </div>
             <div className="study-total">
@@ -113,7 +118,7 @@ export function Today({
               label="Today's study goal"
             />
             <p>
-              {studied >= goal
+              {metGoal(totals, data.daily_goal_history, today)
                 ? "You showed up for yourself today. Well done."
                 : `${minutesText(Math.max(0, goal - studied))} more to meet your daily goal.`}
             </p>
@@ -129,8 +134,7 @@ export function Today({
                     </span>
                     <div
                       className={
-                        (totals[day] ?? 0) >=
-                        goalFor(data.daily_goal_history, day)
+                        metGoal(totals, data.daily_goal_history, day)
                           ? "day-dot met"
                           : (totals[day] ?? 0) > 0
                             ? "day-dot partial"
@@ -138,8 +142,7 @@ export function Today({
                       }
                       title={`${day}: ${minutesText(totals[day] ?? 0)}`}
                     >
-                      {(totals[day] ?? 0) >=
-                      goalFor(data.daily_goal_history, day) ? (
+                      {metGoal(totals, data.daily_goal_history, day) ? (
                         <Check size={14} />
                       ) : (
                         new Date(day + "T12:00:00Z").getUTCDate()
@@ -379,9 +382,20 @@ export function Today({
               <strong>
                 {days} day{days !== 1 ? "s" : ""}
               </strong>
-              <span>Current study streak</span>
+              <span>
+                Current study streak
+                {best > days ? ` · Best ${best}d` : ""}
+              </span>
             </div>
-            <p>Consistency grows one day at a time.</p>
+            <p>
+              {studied + 1e-9 >= goal
+                ? "Today’s goal met — your streak is locked in."
+                : days > 0
+                  ? `${minutesText(Math.max(0, goal - studied))} left today to reach ${minutesText(goal)} and extend your streak.`
+                  : studied > 0
+                    ? `Studied ${minutesText(studied)} today · reach ${minutesText(goal)} to earn day 1 (or adjust your goal in Settings).`
+                    : `Study ${minutesText(goal)} today to start your streak.`}
+            </p>
           </section>
           <section className="panel mock-goal">
             <div className="section-title">
