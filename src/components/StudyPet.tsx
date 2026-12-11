@@ -6,44 +6,99 @@ import { dailyMinutes, goalFor, metGoal, minutesText } from "../domain/logic";
 const SLEEP_KEY = "eleventrack.pet.sleeping";
 const PET_CHANNEL = "eleventrack.pet.sync";
 
-const STATIC_MESSAGES = [
+const STATIC_MESSAGES: { kind: "reminder" | "praise" | "tip"; text: string }[] = [
   {
-    tag: "water",
+    kind: "reminder",
     text: "Hydration check bestie, go sip some water rn 💧",
   },
   {
-    tag: "water",
+    kind: "reminder",
     text: "No thoughts just H2O — take a quick water break queen ✨",
   },
   {
-    tag: "focus",
+    kind: "reminder",
     text: "Lock in era starts now, don’t let distractions win 🔒",
   },
   {
-    tag: "focus",
+    kind: "reminder",
     text: "Main character energy = finishing one chapter before scrolling 💅",
   },
   {
-    tag: "tip",
+    kind: "reminder",
+    text: "Posture check!! Unclench your jaw, drop your shoulders & sip water 🎀",
+  },
+  {
+    kind: "reminder",
+    text: "Blink + stretch break bestie, your eyes aren’t built for doom-staring 👀",
+  },
+  {
+    kind: "praise",
+    text: "Ate and left NO crumbs bestie, look at you actually showing up ✨",
+  },
+  {
+    kind: "praise",
+    text: "Excuse me?? Main character behavior!! Eleven is so proud of u fr 💖",
+  },
+  {
+    kind: "praise",
+    text: "Serving straight academic weapon energy rn, keep slayin queen 💅🔥",
+  },
+  {
+    kind: "praise",
+    text: "Lowkey obsessed with how consistent you’re being — iconic behavior ⭐",
+  },
+  {
+    kind: "praise",
+    text: "You’re literally building your dream DU era one block at a time 🏆",
+  },
+  {
+    kind: "praise",
+    text: "Not you choosing growth over excuses today?? Elite discipline bestie 🍓",
+  },
+  {
+    kind: "tip",
     text: "NCERT lines are literally the blueprint, don’t sleep on summary boxes 📖",
   },
   {
-    tag: "tip",
+    kind: "tip",
     text: "Wrong mock Q? Log it in mistakes so it never catches u lacking again 📝",
   },
   {
-    tag: "motivation",
+    kind: "tip",
     text: "25 mins on the timer > doomscrolling for 2 hrs, trust the process 💖",
   },
   {
-    tag: "motivation",
+    kind: "tip",
     text: "Delulu is NOT the solulu — tiny daily study blocks ARE ✨",
   },
-  {
-    tag: "tip",
-    text: "Posture check!! Unclench your jaw, drop your shoulders & focus 🎀",
-  },
 ];
+
+const EXPRESSIONS = [
+  "happy",
+  "wink",
+  "sparkle",
+  "determined",
+  "blush",
+  "kissy",
+] as const;
+
+type PetExpression = (typeof EXPRESSIONS)[number];
+
+function pickDifferent<T>(items: readonly T[], current: T): T {
+  if (items.length <= 1) return items[0];
+  const pool = items.filter((item) => item !== current);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function pickDifferentIndex(length: number, current: number): number {
+  if (length <= 1) return 0;
+  const normalized = ((current % length) + length) % length;
+  let next = Math.floor(Math.random() * length);
+  if (next === normalized) {
+    next = (normalized + 1 + Math.floor(Math.random() * (length - 1))) % length;
+  }
+  return next;
+}
 
 function isFullscreenActive(): boolean {
   if (document.fullscreenElement) return true;
@@ -61,10 +116,12 @@ function PixelBunny({
   sleeping,
   facingLeft,
   step,
+  expression,
 }: {
   sleeping: boolean;
   facingLeft: boolean;
   step: number;
+  expression: PetExpression;
 }) {
   return (
     <svg
@@ -77,6 +134,23 @@ function PixelBunny({
         transform: `scaleX(${facingLeft ? -1 : 1}) translateY(${sleeping ? 2 : step % 2 === 0 ? 0 : -1}px)`,
       }}
     >
+      {/* Floating pixel accent for lively expressions */}
+      {!sleeping && expression === "sparkle" && (
+        <>
+          <rect x="14" y="2" width="1" height="1" fill="#ec4899" />
+          <rect x="13" y="3" width="3" height="1" fill="#f472b6" />
+          <rect x="14" y="4" width="1" height="1" fill="#ec4899" />
+        </>
+      )}
+      {!sleeping && expression === "kissy" && (
+        <>
+          <rect x="13" y="3" width="1" height="1" fill="#ec4899" />
+          <rect x="15" y="3" width="1" height="1" fill="#ec4899" />
+          <rect x="13" y="4" width="3" height="1" fill="#f472b6" />
+          <rect x="14" y="5" width="1" height="1" fill="#db2777" />
+        </>
+      )}
+
       {/* Ears */}
       <rect x="4" y="1" width="2" height="4" fill="#fbcfe8" />
       <rect x="5" y="2" width="1" height="3" fill="#f472b6" />
@@ -95,13 +169,63 @@ function PixelBunny({
       <rect x="2" y="6" width="1" height="4" fill="#fbcfe8" />
       <rect x="13" y="6" width="1" height="4" fill="#fbcfe8" />
 
-      {/* Eyes & cheeks */}
+      {/* Eyes, mouth & cheeks */}
       {sleeping ? (
         <>
           <rect x="5" y="7" width="2" height="1" fill="#500724" />
           <rect x="9" y="7" width="2" height="1" fill="#500724" />
           <rect x="4" y="8" width="2" height="1" fill="#f9a8d4" />
           <rect x="10" y="8" width="2" height="1" fill="#f9a8d4" />
+        </>
+      ) : expression === "wink" ? (
+        <>
+          <rect x="5" y="7" width="2" height="1" fill="#381b2d" />
+          <rect x="10" y="7" width="1" height="2" fill="#381b2d" />
+          <rect x="10" y="7" width="1" height="1" fill="#ffffff" />
+          <rect x="4" y="9" width="2" height="1" fill="#f9a8d4" />
+          <rect x="10" y="9" width="2" height="1" fill="#f9a8d4" />
+          <rect x="7" y="9" width="2" height="1" fill="#ec4899" />
+        </>
+      ) : expression === "blush" ? (
+        <>
+          <rect x="5" y="7" width="1" height="1" fill="#381b2d" />
+          <rect x="6" y="8" width="1" height="1" fill="#381b2d" />
+          <rect x="10" y="7" width="1" height="1" fill="#381b2d" />
+          <rect x="9" y="8" width="1" height="1" fill="#381b2d" />
+          <rect x="3" y="9" width="3" height="1" fill="#f472b6" />
+          <rect x="10" y="9" width="3" height="1" fill="#f472b6" />
+          <rect x="7" y="9" width="2" height="1" fill="#db2777" />
+        </>
+      ) : expression === "determined" ? (
+        <>
+          <rect x="5" y="6" width="2" height="1" fill="#9d174d" />
+          <rect x="9" y="6" width="2" height="1" fill="#9d174d" />
+          <rect x="5" y="7" width="1" height="2" fill="#381b2d" />
+          <rect x="10" y="7" width="1" height="2" fill="#381b2d" />
+          <rect x="4" y="9" width="2" height="1" fill="#f9a8d4" />
+          <rect x="10" y="9" width="2" height="1" fill="#f9a8d4" />
+          <rect x="7" y="9" width="2" height="1" fill="#be185d" />
+        </>
+      ) : expression === "sparkle" ? (
+        <>
+          <rect x="5" y="7" width="2" height="2" fill="#381b2d" />
+          <rect x="5" y="7" width="1" height="1" fill="#fdf2f8" />
+          <rect x="9" y="7" width="2" height="2" fill="#381b2d" />
+          <rect x="10" y="7" width="1" height="1" fill="#fdf2f8" />
+          <rect x="4" y="9" width="2" height="1" fill="#f9a8d4" />
+          <rect x="10" y="9" width="2" height="1" fill="#f9a8d4" />
+          <rect x="7" y="9" width="2" height="1" fill="#ec4899" />
+          <rect x="7" y="10" width="2" height="1" fill="#f472b6" />
+        </>
+      ) : expression === "kissy" ? (
+        <>
+          <rect x="5" y="7" width="1" height="2" fill="#381b2d" />
+          <rect x="5" y="7" width="1" height="1" fill="#ffffff" />
+          <rect x="10" y="7" width="2" height="1" fill="#381b2d" />
+          <rect x="4" y="9" width="2" height="1" fill="#f472b6" />
+          <rect x="10" y="9" width="2" height="1" fill="#f472b6" />
+          <rect x="7" y="9" width="1" height="1" fill="#db2777" />
+          <rect x="8" y="10" width="1" height="1" fill="#ec4899" />
         </>
       ) : (
         <>
@@ -156,7 +280,12 @@ export function StudyPet() {
   const [facingLeft, setFacingLeft] = useState(false);
   const [step, setStep] = useState(0);
   const [bubbleOpen, setBubbleOpen] = useState(true);
-  const [msgIdx, setMsgIdx] = useState(0);
+  const [msgIdx, setMsgIdx] = useState(() =>
+    Math.floor(Math.random() * STATIC_MESSAGES.length),
+  );
+  const [expression, setExpression] = useState<PetExpression>(
+    () => EXPRESSIONS[Math.floor(Math.random() * EXPRESSIONS.length)],
+  );
   const [pipActive, setPipActive] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -169,6 +298,9 @@ export function StudyPet() {
     [data.study_sessions, workspace.timezone],
   );
   const studied = totals[today] ?? 0;
+  const completedToday = data.tasks.filter(
+    (t) => t.done && t.due_date === today,
+  ).length;
   const goal = goalFor(data.daily_goal_history, today);
   const goalMet = metGoal(totals, data.daily_goal_history, today);
   const due =
@@ -177,39 +309,54 @@ export function StudyPet() {
   const timerRunning = Boolean(data.active_timers[0]?.running_since);
 
   const messages = useMemo(() => {
-    const dynamic: { tag: string; text: string }[] = [];
+    const dynamic: { kind: "reminder" | "praise" | "tip"; text: string }[] = [];
     if (timerRunning) {
       dynamic.push({
-        tag: "focus",
-        text: "Timer’s ticking!! We are SO locked in rn, don’t touch that phone 🔥",
+        kind: "praise",
+        text: "Timer’s ticking!! We are SO locked in rn, Eleven approves 🔥",
+      });
+    }
+    if (completedToday > 0) {
+      dynamic.push({
+        kind: "praise",
+        text: `${completedToday} task${completedToday > 1 ? "s" : ""} checked off today?! Productive icon behavior 💅✨`,
       });
     }
     if (goalMet) {
       dynamic.push({
-        tag: "streak",
+        kind: "praise",
         text: "Daily goal devoured, zero crumbs left — red streak secured ❤️💅",
       });
     } else if (studied + 1e-9 >= 60) {
       dynamic.push({
-        tag: "streak",
+        kind: "praise",
         text: `Yellow 1h+ streak slayed! ${minutesText(Math.max(0, goal - studied))} more for your red goal 🔥`,
       });
     } else {
       dynamic.push({
-        tag: "study",
+        kind: "reminder",
         text: `${minutesText(Math.max(0, 60 - studied))} away from your yellow 1h+ streak bestie, lock in ✨`,
       });
     }
     if (due > 0) {
       dynamic.push({
-        tag: "revision",
+        kind: "reminder",
         text: `${due} revision${due > 1 ? "s" : ""} waiting in your notebook — quick slay before they pile up 📓`,
       });
     }
     return [...dynamic, ...STATIC_MESSAGES];
-  }, [timerRunning, goalMet, studied, goal, due]);
+  }, [timerRunning, completedToday, goalMet, studied, goal, due]);
 
   const currentMessage = messages[msgIdx % messages.length];
+
+  const randomizeVibe = useCallback(
+    (openBubble = false) => {
+      setMsgIdx((i) => pickDifferentIndex(messages.length, i));
+      setExpression((exp) => pickDifferent(EXPRESSIONS, exp));
+      if (openBubble) setBubbleOpen(true);
+    },
+    [messages.length],
+  );
 
   const syncSleep = useCallback((next: boolean) => {
     setSleeping(next);
@@ -311,15 +458,20 @@ export function StudyPet() {
     return () => clearInterval(walk);
   }, [sleeping, fullscreen, hovered]);
 
-  // Periodic reminders every 90s while awake
+  // Random expressions & random reminders/praise while awake
   useEffect(() => {
     if (sleeping || fullscreen) return;
     const remind = setInterval(() => {
-      setMsgIdx((i) => (i + 1) % messages.length);
-      setBubbleOpen(true);
-    }, 90000);
-    return () => clearInterval(remind);
-  }, [sleeping, fullscreen, messages.length]);
+      randomizeVibe(true);
+    }, 55000);
+    const express = setInterval(() => {
+      setExpression((exp) => pickDifferent(EXPRESSIONS, exp));
+    }, 9000);
+    return () => {
+      clearInterval(remind);
+      clearInterval(express);
+    };
+  }, [sleeping, fullscreen, randomizeVibe]);
 
   // Update floating PiP window text whenever message or sleep changes
   useEffect(() => {
@@ -367,7 +519,7 @@ export function StudyPet() {
     pipWinRef.current = win;
     setPipActive(true);
     win.addEventListener("pagehide", () => setPipActive(false));
-    win.document.title = "Mochi · Study Bestie";
+    win.document.title = "Eleven · Study Bestie";
     win.document.body.innerHTML = `
       <style>
         body { margin: 0; font-family: system-ui, sans-serif; background: linear-gradient(135deg,#fdf2f8,#f5f3ff); color: #381b2d; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; padding: 12px; box-sizing: border-box; }
@@ -379,11 +531,11 @@ export function StudyPet() {
         button.primary { background: #db2777; color: #fff; border-color: #db2777; }
       </style>
       <div class="top">
-        <span class="badge">✨ Mochi · across tabs</span>
+        <span class="badge">✨ Eleven · across tabs</span>
       </div>
       <div id="pip-msg"></div>
       <div class="actions">
-        <button id="pip-next" class="primary">Next tip</button>
+        <button id="pip-next" class="primary">Next vibe</button>
         <button id="pip-sleep">${sleeping ? "Wake up" : "Sleep"}</button>
       </div>
     `;
@@ -392,7 +544,7 @@ export function StudyPet() {
       : currentMessage.text;
     win.document.getElementById("pip-next")?.addEventListener("click", () => {
       syncSleep(false);
-      setMsgIdx((i) => i + 1);
+      randomizeVibe(true);
     });
     win.document.getElementById("pip-sleep")?.addEventListener("click", () => {
       setSleeping((prev) => {
@@ -425,7 +577,8 @@ export function StudyPet() {
         >
           <div className="pet-bubble-head">
             <span>
-              <Sparkles size={12} /> Mochi
+              <Sparkles size={12} /> <strong>Eleven</strong>{" "}
+              <em className="pet-kind">{currentMessage.kind}</em>
             </span>
             <button
               type="button"
@@ -445,7 +598,7 @@ export function StudyPet() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setMsgIdx((i) => i + 1);
+                randomizeVibe(true);
               }}
             >
               Next vibe
@@ -456,7 +609,7 @@ export function StudyPet() {
                 e.stopPropagation();
                 void openFloatingBuddy();
               }}
-              title="Float Mochi in a mini window across any browser tab"
+              title="Float Eleven in a mini window across any browser tab"
             >
               <PictureInPicture2 size={12} />
               {pipActive ? "Floating" : "Float tabs"}
@@ -469,14 +622,14 @@ export function StudyPet() {
         className="pet-sprite"
         aria-label={
           sleeping
-            ? "Mochi is sleeping. Click to wake up"
-            : "Mochi study pet. Click to make it sleep"
+            ? "Eleven is sleeping. Click to wake up"
+            : "Eleven study pet. Click to make it sleep"
         }
-        title={sleeping ? "Click to wake Mochi up" : "Click to put Mochi to sleep"}
+        title={sleeping ? "Click to wake Eleven up" : "Click to put Eleven to sleep"}
         onClick={() => {
           const next = !sleeping;
           syncSleep(next);
-          if (!next) setBubbleOpen(true);
+          if (!next) randomizeVibe(true);
         }}
       >
         {sleeping && (
@@ -488,6 +641,7 @@ export function StudyPet() {
           sleeping={sleeping}
           facingLeft={facingLeft}
           step={step}
+          expression={expression}
         />
       </button>
     </div>

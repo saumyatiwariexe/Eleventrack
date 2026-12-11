@@ -3677,6 +3677,7 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
 .study-pet {
   position: fixed;
   bottom: 14px;
@@ -3684,13 +3685,15 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  transition: left 0.22s ease-out;
+  transition: left 0.25s linear;
   pointer-events: none;
 }
+
 .pet-sprite,
 .pet-bubble {
   pointer-events: auto;
 }
+
 .pet-sprite {
   position: relative;
   border: 0;
@@ -3701,13 +3704,16 @@ dialog::backdrop {
   place-items: center;
   filter: drop-shadow(0 6px 14px rgba(190, 24, 93, 0.2));
 }
+
 .pet-sprite:hover {
   transform: scale(1.06);
 }
+
 .study-pet.sleeping .pet-sprite {
   opacity: 0.85;
   filter: drop-shadow(0 3px 8px rgba(131, 24, 67, 0.14));
 }
+
 .pet-zzz {
   position: absolute;
   top: -8px;
@@ -3720,6 +3726,7 @@ dialog::backdrop {
   border-radius: 999px;
   padding: 1px 6px;
 }
+
 .pet-bubble {
   width: 245px;
   background: #ffffff;
@@ -3729,22 +3736,38 @@ dialog::backdrop {
   margin-bottom: 6px;
   box-shadow: 0 10px 26px rgba(190, 24, 93, 0.18);
 }
+
 .pet-bubble.align-right {
   transform: translateX(-165px);
 }
+
 .pet-bubble-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 5px;
 }
-.pet-bubble-head > span {
+
+.pet-bubble-head>span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   font-size: 10px;
   font-weight: 800;
   color: #db2777;
+}
+
+.pet-kind {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #fdf2f8;
+  border: 1px solid #f9a8d4;
+  color: #be185d;
+  border-radius: 999px;
+  padding: 1px 6px;
 }
 .pet-close {
   border: 0;
@@ -3757,17 +3780,20 @@ dialog::backdrop {
   place-items: center;
   padding: 0;
 }
+
 .pet-bubble p {
   font-size: 11px;
   line-height: 1.45;
   color: var(--ink);
   font-weight: 600;
 }
+
 .pet-bubble-actions {
   display: flex;
   gap: 6px;
   margin-top: 8px;
 }
+
 .pet-bubble-actions button {
   border: 1px solid #f4c6dc;
   background: #fdf2f8;
@@ -3780,16 +3806,20 @@ dialog::backdrop {
   align-items: center;
   gap: 4px;
 }
+
 .pet-bubble-actions button:hover {
   background: #fce7f3;
 }
+
 @media (max-width: 850px) {
   .study-pet {
     bottom: 76px;
   }
+
   .pet-bubble {
     width: 215px;
   }
+
   .pet-bubble.align-right {
     transform: translateX(-140px);
   }
