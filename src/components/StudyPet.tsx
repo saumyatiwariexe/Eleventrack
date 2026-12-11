@@ -225,7 +225,7 @@ function viewportBounds() {
   const mobile = window.innerWidth < 851;
   const minX = mobile ? 16 : 246;
   const maxX = Math.max(minX + 40, window.innerWidth - 90);
-  const floorY = Math.max(120, window.innerHeight - (mobile ? 148 : 88));
+  const floorY = Math.max(120, window.innerHeight - (mobile ? 152 : 94));
   return { minX, maxX, minY: 84, floorY };
 }
 

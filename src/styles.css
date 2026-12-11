@@ -3956,6 +3956,8 @@ dialog::backdrop {
 }
 
 :root[data-theme="dark"] .setup-note,
+:root[data-theme="dark"] .journey-note,
+:root[data-theme="dark"] .revision-nudge,
 :root[data-theme="dark"] .shortlist-note,
 :root[data-theme="dark"] .mock-challenge,
 :root[data-theme="dark"] .cutoff-box,
@@ -3971,6 +3973,8 @@ dialog::backdrop {
 :root[data-theme="dark"] .mock-challenge h2,
 :root[data-theme="dark"] .timer-digits,
 :root[data-theme="dark"] .setup-note strong,
+:root[data-theme="dark"] .journey-note strong,
+:root[data-theme="dark"] .revision-nudge strong,
 :root[data-theme="dark"] .shortlist-note strong {
   color: #fdf2f8;
 }
@@ -3978,13 +3982,62 @@ dialog::backdrop {
 :root[data-theme="dark"] .auth-story-content > p,
 :root[data-theme="dark"] .mock-challenge p,
 :root[data-theme="dark"] .setup-note p,
+:root[data-theme="dark"] .journey-note p,
+:root[data-theme="dark"] .revision-nudge small,
 :root[data-theme="dark"] .shortlist-note p,
 :root[data-theme="dark"] .cutoff-box p,
 :root[data-theme="dark"] .cutoff-box small,
 :root[data-theme="dark"] .streak-card span,
 :root[data-theme="dark"] .streak-card p,
+:root[data-theme="dark"] .mock-count span,
+:root[data-theme="dark"] .mock-goal > small,
+:root[data-theme="dark"] .detail-grid small,
+:root[data-theme="dark"] .field,
+:root[data-theme="dark"] .field small,
 :root[data-theme="dark"] .timer-footnote,
 :root[data-theme="dark"] .page-footer {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .journey-note svg,
+:root[data-theme="dark"] .revision-nudge > svg {
+  color: #f472b6;
+}
+
+:root[data-theme="dark"] .task-footer {
+  background: #271524;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .progress,
+:root[data-theme="dark"] .challenge-progress .progress {
+  background: #3d1d34;
+}
+
+:root[data-theme="dark"] .mock-grid span {
+  background: #33192d;
+  border-color: #592a4c;
+}
+
+:root[data-theme="dark"] .mock-grid .filled {
+  background: linear-gradient(135deg, #f472b6, #c026d3);
+  border-color: transparent;
+}
+
+:root[data-theme="dark"] .add-subject {
+  background: #2b1727;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .add-subject:hover {
+  background: #3d1d34;
+  color: #f9a8d4;
+}
+
+:root[data-theme="dark"] .divider:after {
+  background: #1c0f19;
   color: var(--muted);
 }
 
@@ -4020,6 +4073,26 @@ dialog::backdrop {
 :root[data-theme="dark"] .syllabus-subject.purple {
   background: rgba(168, 85, 247, 0.16);
   border-color: rgba(192, 132, 252, 0.38);
+}
+
+:root[data-theme="dark"] .subject-icon {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+:root[data-theme="dark"] .blue .subject-icon {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+:root[data-theme="dark"] .amber .subject-icon {
+  background: rgba(249, 115, 22, 0.2);
+  color: #fb923c;
+}
+
+:root[data-theme="dark"] .purple .subject-icon {
+  background: rgba(168, 85, 247, 0.22);
+  color: #c084fc;
 }
 
 :root[data-theme="dark"] .badge {
@@ -4099,8 +4172,12 @@ dialog::backdrop {
 
 :root[data-theme="dark"] .week-activity,
 :root[data-theme="dark"] .task-row,
+:root[data-theme="dark"] .chapter-item,
 :root[data-theme="dark"] .chapter-row,
 :root[data-theme="dark"] .session-row,
+:root[data-theme="dark"] .review-row,
+:root[data-theme="dark"] .mistake-entry,
+:root[data-theme="dark"] .member-list > div,
 :root[data-theme="dark"] .history-row,
 :root[data-theme="dark"] .score-history > div {
   border-color: var(--line);

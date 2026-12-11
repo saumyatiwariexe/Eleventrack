@@ -403,13 +403,22 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await sleepingBtn.click();
   await expect(awakeBtn).toBeVisible();
 
-  // Verify dark theme toggle styles app & Eleven pet cleanly
+  // Verify dark theme toggle styles app & Eleven pet cleanly (no bright-white cards)
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const darkBubbleBg = await pet
     .locator(".pet-bubble")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(darkBubbleBg).toBe("rgb(41, 22, 37)");
+  const darkFooterBg = await page
+    .locator(".task-footer")
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(darkFooterBg).toBe("rgb(39, 21, 36)");
+  const darkMockCellBg = await page
+    .locator(".mock-grid span")
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(darkMockCellBg).toBe("rgb(51, 25, 45)");
 
   expect(
     await page.evaluate(
