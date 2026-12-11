@@ -3680,12 +3680,12 @@ dialog::backdrop {
 
 .study-pet {
   position: fixed;
-  bottom: 14px;
   z-index: 80;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  transition: left 0.25s linear;
+  width: 64px;
+  height: 64px;
+  transition:
+    left 0.2s ease-out,
+    top 0.2s ease-out;
   pointer-events: none;
 }
 
@@ -3709,6 +3709,24 @@ dialog::backdrop {
   transform: scale(1.06);
 }
 
+.study-pet.interacting .pet-sprite {
+  animation: pet-boop 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes pet-boop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+.pet-ui-target {
+  outline: 2px dashed rgba(236, 72, 153, 0.55);
+  outline-offset: 4px;
+}
+
 .study-pet.sleeping .pet-sprite {
   opacity: 0.85;
   filter: drop-shadow(0 3px 8px rgba(131, 24, 67, 0.14));
@@ -3728,17 +3746,25 @@ dialog::backdrop {
 }
 
 .pet-bubble {
+  position: absolute;
+  left: 0;
+  bottom: 70px;
   width: 245px;
   background: #ffffff;
   border: 2px solid #f472b6;
   border-radius: 16px;
   padding: 11px 12px;
-  margin-bottom: 6px;
   box-shadow: 0 10px 26px rgba(190, 24, 93, 0.18);
 }
 
 .pet-bubble.align-right {
-  transform: translateX(-165px);
+  left: auto;
+  right: 0;
+}
+
+.pet-bubble.below {
+  bottom: auto;
+  top: 70px;
 }
 
 .pet-bubble-head {
@@ -3790,15 +3816,7 @@ dialog::backdrop {
 }
 
 @media (max-width: 850px) {
-  .study-pet {
-    bottom: 76px;
-  }
-
   .pet-bubble {
     width: 215px;
-  }
-
-  .pet-bubble.align-right {
-    transform: translateX(-140px);
   }
 }
