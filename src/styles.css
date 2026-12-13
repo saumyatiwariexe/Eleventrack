@@ -4272,3 +4272,161 @@ dialog::backdrop {
 :root[data-theme="dark"] .pet-ui-target {
   outline-color: rgba(244, 114, 182, 0.72);
 }
+
+/* ── Clickable Quick Controls (Low-Friction Inline UX) ─────────────────────── */
+.clickable-badge {
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.clickable-badge:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(219, 39, 119, 0.35);
+  box-shadow: 0 3px 10px rgba(219, 39, 119, 0.14);
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.spaced-chips {
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.quick-chip {
+  border: 1px solid var(--line);
+  background: var(--blush);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.quick-chip:hover:not(:disabled) {
+  border-color: #f472b6;
+  background: #fce7f3;
+  color: #be185d;
+}
+
+.quick-chip.active {
+  background: #fce7f3;
+  border-color: #ec4899;
+  color: #be185d;
+}
+
+.quick-chip.accent {
+  background: linear-gradient(135deg, #ec4899, #db2777);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.quick-chip.accent:hover:not(:disabled) {
+  background: linear-gradient(135deg, #db2777, #be185d);
+  color: #ffffff;
+}
+
+.quick-task-bar,
+.inline-quick-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  background: #fff9fc;
+  border: 1px dashed #f3cbe0;
+  border-radius: 14px;
+}
+
+.quick-task-bar input,
+.inline-quick-form input {
+  flex: 1 1 170px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 12px;
+}
+
+.quick-task-bar input:focus,
+.inline-quick-form input:focus {
+  outline: none;
+  border-color: #ec4899;
+}
+
+.inline-controls-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.inline-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inline-control-group small,
+.quick-log-box small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.quick-log-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wrap-actions {
+  flex-wrap: wrap;
+}
+
+:root[data-theme="dark"] .quick-chip {
+  background: #2b1727;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .quick-chip:hover:not(:disabled),
+:root[data-theme="dark"] .quick-chip.active {
+  background: #471f3b;
+  border-color: #ec4899;
+  color: #fbcfe8;
+}
+
+:root[data-theme="dark"] .quick-task-bar,
+:root[data-theme="dark"] .inline-quick-form,
+:root[data-theme="dark"] .inline-controls-bar {
+  background: #22131f;
+  border-color: #592a4c;
+}
+
+:root[data-theme="dark"] .quick-task-bar input,
+:root[data-theme="dark"] .inline-quick-form input {
+  background: #1a0e17;
+  border-color: #592a4c;
+  color: var(--ink);
+}

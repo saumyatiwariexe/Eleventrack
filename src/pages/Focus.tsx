@@ -151,32 +151,53 @@ export function Focus() {
             </label>
           </div>
           {!timer && mode === "pomodoro" && (
-            <div className="timer-lengths">
-              <label>
-                Focus{" "}
-                <input
-                  aria-label="Focus minutes"
-                  type="number"
-                  min={1}
-                  max={180}
-                  value={focus}
-                  onChange={(e) => setFocus(Number(e.target.value))}
-                />{" "}
-                min
-              </label>
-              <label>
-                Break{" "}
-                <input
-                  aria-label="Break minutes"
-                  type="number"
-                  min={1}
-                  max={60}
-                  value={breakMinutes}
-                  onChange={(e) => setBreakMinutes(Number(e.target.value))}
-                />{" "}
-                min
-              </label>
-            </div>
+            <>
+              <div className="quick-chips spaced-chips" aria-label="Focus presets">
+                {[
+                  { f: 25, b: 5, label: "25 / 5 classic" },
+                  { f: 45, b: 10, label: "45 / 10 deep" },
+                  { f: 60, b: 15, label: "60 / 15 marathon" },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className={`quick-chip ${focus === preset.f && breakMinutes === preset.b ? "active" : ""}`}
+                    onClick={() => {
+                      setFocus(preset.f);
+                      setBreakMinutes(preset.b);
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <div className="timer-lengths">
+                <label>
+                  Focus{" "}
+                  <input
+                    aria-label="Focus minutes"
+                    type="number"
+                    min={1}
+                    max={180}
+                    value={focus}
+                    onChange={(e) => setFocus(Number(e.target.value))}
+                  />{" "}
+                  min
+                </label>
+                <label>
+                  Break{" "}
+                  <input
+                    aria-label="Break minutes"
+                    type="number"
+                    min={1}
+                    max={60}
+                    value={breakMinutes}
+                    onChange={(e) => setBreakMinutes(Number(e.target.value))}
+                  />{" "}
+                  min
+                </label>
+              </div>
+            </>
           )}
           <div className="timer-actions">
             {!timer ? (
@@ -283,6 +304,35 @@ export function Focus() {
             <h2>You showed up.</h2>
             <p className="large-number">{minutesText(studying)}</p>
             <p>of focused study saved today.</p>
+            <div className="quick-log-box">
+              <small>Quick log offline</small>
+              <div className="quick-chips">
+                {[15, 25, 45].map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    className="quick-chip"
+                    disabled={busy}
+                    onClick={() => {
+                      const end = Date.now() - 1000;
+                      void save("study_sessions", {
+                        subject_id: subject || null,
+                        chapter_id: chapter || null,
+                        segments: [
+                          {
+                            start: new Date(end - mins * 60000).toISOString(),
+                            end: new Date(end).toISOString(),
+                          },
+                        ],
+                        notes: `Quick ${mins}m study log`,
+                      }).catch(() => {});
+                    }}
+                  >
+                    +{mins}m
+                  </button>
+                ))}
+              </div>
+            </div>
           </section>
           <section className="focus-tips">
             <h3>A gentle reminder</h3>

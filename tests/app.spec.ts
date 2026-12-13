@@ -290,8 +290,23 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await page.reload();
   await expect(page.getByText("My test chapter", { exact: true })).toBeVisible();
 
-  // Today + Upcoming tasks
+  // Verify 1-click inline chapter status update works without opening a form modal
+  await page
+    .getByRole("button", {
+      name: "Status Not started for My test chapter. Click to change",
+    })
+    .click();
+  await expect(
+    page.getByRole("button", {
+      name: "Status Learning for My test chapter. Click to change",
+    }),
+  ).toBeVisible();
+
+  // Today quick-add task inline + Upcoming tasks
   await page.getByRole("button", { name: "Today", exact: true }).first().click();
+  await page.getByLabel("Quick task title").fill("Quick PYQ drill");
+  await page.getByRole("button", { name: "+ Add", exact: true }).click();
+  await expect(page.getByText("Quick PYQ drill", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add task" }).click();
   await page.getByLabel("Task name").fill("Revise new chapter");
   await page.getByRole("button", { name: "Save task", exact: true }).click();

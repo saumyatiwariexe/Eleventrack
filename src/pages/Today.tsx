@@ -21,6 +21,7 @@ import {
   mockStats,
   chapterPriority,
   minutesText,
+  nextInCycle,
 } from "../domain/logic";
 import {
   AddButton,
@@ -32,6 +33,10 @@ import {
 } from "../components/UI";
 import type { Editing } from "../components/EntityEditor";
 import type { Page } from "../components/Shell";
+import type { Task } from "../domain/types";
+
+const TASK_PRIORITIES: Task["priority"][] = ["High", "Medium", "Low"];
+
 export function Today({
   edit,
   navigate,
@@ -41,6 +46,10 @@ export function Today({
 }) {
   const { data, workspace, today, save, busy } = useStudy();
   const [taskView, setTaskView] = useState<"today" | "upcoming">("today");
+  const [quickTitle, setQuickTitle] = useState("");
+  const [quickMinutes, setQuickMinutes] = useState(30);
+  const [quickPriority, setQuickPriority] =
+    useState<Task["priority"]>("Medium");
   const totals = dailyMinutes(data.study_sessions, workspace.timezone),
     goal = goalFor(data.daily_goal_history, today),
     studied = totals[today] ?? 0,
@@ -183,6 +192,66 @@ export function Today({
             <p className="section-description">
               Keep it realistic. Give the important things your best attention.
             </p>
+            <form
+              className="quick-task-bar"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const title = quickTitle.trim();
+                if (!title) return;
+                void save("tasks", {
+                  title,
+                  subject_id: null,
+                  chapter_id: null,
+                  due_date:
+                    taskView === "upcoming" ? addDays(today, 1) : today,
+                  minutes: quickMinutes,
+                  priority: quickPriority,
+                  done: false,
+                })
+                  .then(() => setQuickTitle(""))
+                  .catch(() => {});
+              }}
+            >
+              <input
+                placeholder={
+                  taskView === "upcoming"
+                    ? "Quick task for tomorrow… (Enter)"
+                    : "Quick task for today… (Enter)"
+                }
+                aria-label="Quick task title"
+                value={quickTitle}
+                onChange={(e) => setQuickTitle(e.target.value)}
+              />
+              <div className="quick-chips">
+                {[15, 30, 45, 60].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`quick-chip ${quickMinutes === m ? "active" : ""}`}
+                    onClick={() => setQuickMinutes(m)}
+                  >
+                    {m}m
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="quick-chip"
+                  title="Click to cycle priority"
+                  onClick={() =>
+                    setQuickPriority(nextInCycle(TASK_PRIORITIES, quickPriority))
+                  }
+                >
+                  {quickPriority}
+                </button>
+              </div>
+              <button
+                type="submit"
+                className="quick-chip accent"
+                disabled={busy || !quickTitle.trim()}
+              >
+                + Add
+              </button>
+            </form>
             {tasks.length === 0 ? (
               <Empty
                 title={
@@ -214,7 +283,7 @@ export function Today({
                         disabled={busy}
                         onClick={() =>
                           void save("tasks", { ...t, done: !t.done }).catch(
-                            () => {},
+                            () => { },
                           )
                         }
                       >
@@ -240,11 +309,21 @@ export function Today({
                           {t.due_date > today && <span>Due {t.due_date}</span>}
                         </div>
                       </div>
-                      <Badge
-                        color={t.priority === "High" ? "amber" : "neutral"}
+                      <button
+                        type="button"
+                        className={`badge clickable-badge ${t.priority === "High" ? "amber" : t.priority === "Low" ? "green" : "neutral"}`}
+                        disabled={busy}
+                        title="Click to cycle priority"
+                        aria-label={`Priority ${t.priority} for ${t.title}. Click to change`}
+                        onClick={() =>
+                          void save("tasks", {
+                            ...t,
+                            priority: nextInCycle(TASK_PRIORITIES, t.priority),
+                          }).catch(() => {})
+                        }
                       >
                         {t.priority}
-                      </Badge>
+                      </button>
                       <button
                         className="icon-button"
                         aria-label={`Edit ${t.title}`}
@@ -277,8 +356,8 @@ export function Today({
             <div className="subject-overview">
               {data.subjects.map((s) => {
                 const chapters = data.chapters.filter(
-                    (c) => c.subject_id === s.id,
-                  ),
+                  (c) => c.subject_id === s.id,
+                ),
                   done = chapters.filter((c) => c.status === "Revised").length;
                 return (
                   <button

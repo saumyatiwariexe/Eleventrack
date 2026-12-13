@@ -16,25 +16,48 @@ import {
   CUET_SYLLABUS_YEAR,
   CUET_WEIGHTAGE_SOURCE,
 } from "../data/cuetSyllabus";
+import { addDays, nextInCycle } from "../domain/logic";
 import {
   PageHeading,
   AddButton,
-  Badge,
   Empty,
   Progress,
   ConfirmDelete,
   Modal,
 } from "../components/UI";
 import type { Editing } from "../components/EntityEditor";
-import type { Base, Kind } from "../domain/types";
+import type { Base, Chapter, Kind } from "../domain/types";
+
+const STATUSES: Chapter["status"][] = [
+  "Not started",
+  "Learning",
+  "Practising",
+  "Revised",
+];
+const DIFFICULTIES: Chapter["difficulty"][] = ["Easy", "Medium", "Hard"];
+
 export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
-  const { data, workspace, repo, act, save, remove, busy } = useStudy();
+  const { data, workspace, today, repo, act, save, remove, busy } = useStudy();
   const [subject, setSubject] = useState("all"),
     [search, setSearch] = useState(""),
     [sort, setSort] = useState("difficulty"),
     [open, setOpen] = useState<string | null>(null),
+    [topicTitle, setTopicTitle] = useState(""),
     [deleting, setDeleting] = useState<{ kind: Kind; row: Base } | null>(null),
     [importing, setImporting] = useState(false);
+
+  const updateChapter = (chapter: Chapter, patch: Partial<Chapter>) => {
+    const nextStatus = patch.status ?? chapter.status;
+    void save("chapters", {
+      ...chapter,
+      ...patch,
+      last_revised:
+        patch.status === "Revised" && !chapter.last_revised
+          ? today
+          : (patch.last_revised ?? chapter.last_revised),
+      status: nextStatus,
+    }).catch(() => {});
+  };
 
   const subjectIds = new Map(
     data.subjects.map((s) => [s.name.trim().toLowerCase(), s.id]),
@@ -237,14 +260,34 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                         </span>
                       </div>
                     </button>
-                    <Badge color={c.status === "Revised" ? "green" : "neutral"}>
+                    <button
+                      type="button"
+                      className={`badge clickable-badge ${c.status === "Revised" ? "green" : c.status === "Practising" ? "blue" : c.status === "Learning" ? "amber" : "neutral"}`}
+                      disabled={busy}
+                      title="Click to cycle status"
+                      aria-label={`Status ${c.status} for ${c.title}. Click to change`}
+                      onClick={() =>
+                        updateChapter(c, {
+                          status: nextInCycle(STATUSES, c.status),
+                        })
+                      }
+                    >
                       {c.status}
-                    </Badge>
-                    <Badge
-                      color={c.difficulty === "Hard" ? "amber" : "neutral"}
+                    </button>
+                    <button
+                      type="button"
+                      className={`badge clickable-badge ${c.difficulty === "Hard" ? "amber" : c.difficulty === "Easy" ? "green" : "neutral"}`}
+                      disabled={busy}
+                      title="Click to cycle difficulty"
+                      aria-label={`Difficulty ${c.difficulty} for ${c.title}. Click to change`}
+                      onClick={() =>
+                        updateChapter(c, {
+                          difficulty: nextInCycle(DIFFICULTIES, c.difficulty),
+                        })
+                      }
                     >
                       {c.difficulty}
-                    </Badge>
+                    </button>
                     <span className="chapter-weight">
                       {c.weightage || c.weightage_percent != null
                         ? [
@@ -269,6 +312,112 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                   </div>
                   {open === c.id && (
                     <div className="chapter-details">
+                      <div className="inline-controls-bar">
+                        <div className="inline-control-group">
+                          <small>Status</small>
+                          <div className="quick-chips">
+                            {STATUSES.map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                className={`quick-chip ${c.status === st ? "active" : ""}`}
+                                disabled={busy}
+                                onClick={() => updateChapter(c, { status: st })}
+                              >
+                                {st}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="inline-control-group">
+                          <small>Difficulty</small>
+                          <div className="quick-chips">
+                            {DIFFICULTIES.map((df) => (
+                              <button
+                                key={df}
+                                type="button"
+                                className={`quick-chip ${c.difficulty === df ? "active" : ""}`}
+                                disabled={busy}
+                                onClick={() =>
+                                  updateChapter(c, { difficulty: df })
+                                }
+                              >
+                                {df}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="inline-control-group">
+                          <small>Confidence</small>
+                          <div className="quick-chips">
+                            {[1, 2, 3, 4, 5].map((lv) => (
+                              <button
+                                key={lv}
+                                type="button"
+                                className={`quick-chip ${c.confidence === lv ? "active" : ""}`}
+                                disabled={busy}
+                                aria-label={`Confidence ${lv} out of 5`}
+                                onClick={() =>
+                                  updateChapter(c, { confidence: lv })
+                                }
+                              >
+                                {lv}★
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="inline-control-group">
+                          <small>Schedule review</small>
+                          <div className="quick-chips">
+                            {[1, 3, 7].map((d) => (
+                              <button
+                                key={d}
+                                type="button"
+                                className="quick-chip"
+                                disabled={busy}
+                                onClick={() =>
+                                  updateChapter(c, {
+                                    next_review: addDays(today, d),
+                                  })
+                                }
+                              >
+                                +{d}d
+                              </button>
+                            ))}
+                            {c.next_review && (
+                              <button
+                                type="button"
+                                className="quick-chip"
+                                disabled={busy}
+                                onClick={() =>
+                                  updateChapter(c, { next_review: null })
+                                }
+                              >
+                                Clear
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="quick-chip accent"
+                              disabled={busy}
+                              onClick={() =>
+                                void save("tasks", {
+                                  title: `Study ${c.title}`,
+                                  subject_id: c.subject_id,
+                                  chapter_id: c.id,
+                                  due_date: today,
+                                  minutes: 30,
+                                  priority:
+                                    c.difficulty === "Hard" ? "High" : "Medium",
+                                  done: false,
+                                }).catch(() => {})
+                              }
+                            >
+                              + Today’s plan
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                       <div className="detail-grid">
                         <div>
                           <small>Weightage basis</small>
@@ -294,19 +443,37 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                           Topics · {topics.filter((t) => t.done).length}/
                           {topics.length} complete
                         </h3>
+                      </div>
+                      <form
+                        className="inline-quick-form"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const trimmed = topicTitle.trim();
+                          if (!trimmed) return;
+                          void save("topics", {
+                            chapter_id: c.id,
+                            title: trimmed,
+                            done: false,
+                          })
+                            .then(() => setTopicTitle(""))
+                            .catch(() => {});
+                        }}
+                      >
+                        <input
+                          placeholder="Quick add topic… (Enter)"
+                          aria-label={`Quick add topic to ${c.title}`}
+                          value={topicTitle}
+                          onChange={(e) => setTopicTitle(e.target.value)}
+                        />
                         <button
-                          className="text-button"
-                          onClick={() =>
-                            edit({
-                              kind: "topics",
-                              value: { chapter_id: c.id },
-                            })
-                          }
+                          type="submit"
+                          className="quick-chip accent"
+                          disabled={busy || !topicTitle.trim()}
                         >
-                          <Plus size={15} />
+                          <Plus size={14} />
                           Add topic
                         </button>
-                      </div>
+                      </form>
                       {topics.map((t) => (
                         <div className="topic-row" key={t.id}>
                           <button

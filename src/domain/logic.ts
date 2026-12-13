@@ -135,23 +135,23 @@ export function pauseTimer(timer: ActiveTimer, now = Date.now()): ActiveTimer {
   const end =
     timer.mode === "pomodoro"
       ? Math.min(
-          now,
-          Date.parse(timer.running_since) +
-            Math.max(
-              0,
-              timer.focus_minutes * 60 - segmentSeconds(timer.segments),
-            ) *
-              1000,
-        )
+        now,
+        Date.parse(timer.running_since) +
+        Math.max(
+          0,
+          timer.focus_minutes * 60 - segmentSeconds(timer.segments),
+        ) *
+        1000,
+      )
       : now;
   return {
     ...timer,
     segments:
       end > Date.parse(timer.running_since)
         ? [
-            ...timer.segments,
-            { start: timer.running_since, end: new Date(end).toISOString() },
-          ]
+          ...timer.segments,
+          { start: timer.running_since, end: new Date(end).toISOString() },
+        ]
         : timer.segments,
     running_since: null,
   };
@@ -219,4 +219,8 @@ export function safeUrl(url: string) {
   } catch {
     return null;
   }
+}
+export function nextInCycle<T>(items: readonly T[], current: T): T {
+  const index = items.indexOf(current);
+  return items[(index + 1) % items.length];
 }

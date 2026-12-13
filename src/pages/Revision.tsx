@@ -31,6 +31,26 @@ export function Revision({ edit }: { edit: (e: Editing) => void }) {
       b.reviewed_date.localeCompare(a.reviewed_date) ||
       (b.updated_at ?? "").localeCompare(a.updated_at ?? ""),
   );
+  const quickComplete = (
+    kind: "chapters" | "mistakes",
+    row: Chapter | Mistake,
+    nextDate: string | null,
+    resolved: boolean,
+  ) => {
+    void act(
+      () =>
+        repo.completeReview(
+          workspace.id,
+          kind,
+          row.id,
+          row.version,
+          nextDate,
+          "",
+          resolved,
+        ),
+      resolved ? "Marked resolved" : "Review scheduled",
+    ).catch(() => {});
+  };
   return (
     <>
       <PageHeading
@@ -93,12 +113,35 @@ export function Revision({ edit }: { edit: (e: Editing) => void }) {
                   {c.last_revised ?? "not yet"}
                 </p>
               </div>
-              <button
-                className="button"
-                onClick={() => setReview({ kind: "chapters", row: c })}
-              >
-                Record review
-              </button>
+              <div className="row-actions wrap-actions">
+                <div className="quick-chips">
+                  {[1, 3, 7].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      className="quick-chip"
+                      onClick={() =>
+                        quickComplete("chapters", c, addDays(today, d), false)
+                      }
+                    >
+                      +{d}d
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="quick-chip accent"
+                    onClick={() => quickComplete("chapters", c, null, false)}
+                  >
+                    Done
+                  </button>
+                </div>
+                <button
+                  className="button"
+                  onClick={() => setReview({ kind: "chapters", row: c })}
+                >
+                  Notes
+                </button>
+              </div>
             </div>
           ))
         )}
@@ -142,13 +185,43 @@ export function Revision({ edit }: { edit: (e: Editing) => void }) {
                     "General practice"}{" "}
                   · Review {m.next_review}
                 </span>
-                <button
-                  className="button"
-                  onClick={() => setReview({ kind: "mistakes", row: m })}
-                >
-                  <Check size={16} />
-                  Record review
-                </button>
+                <div className="row-actions wrap-actions">
+                  <div className="quick-chips">
+                    {[1, 3, 7].map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        className="quick-chip"
+                        onClick={() =>
+                          quickComplete(
+                            "mistakes",
+                            m,
+                            addDays(today, d),
+                            false,
+                          )
+                        }
+                      >
+                        +{d}d
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="quick-chip accent"
+                      onClick={() =>
+                        quickComplete("mistakes", m, m.next_review, true)
+                      }
+                    >
+                      Solved ✓
+                    </button>
+                  </div>
+                  <button
+                    className="button"
+                    onClick={() => setReview({ kind: "mistakes", row: m })}
+                  >
+                    <Check size={16} />
+                    Record review
+                  </button>
+                </div>
               </div>
             </article>
           ))

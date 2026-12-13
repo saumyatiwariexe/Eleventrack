@@ -12,7 +12,6 @@ import { mockStats } from "../domain/logic";
 import {
   PageHeading,
   AddButton,
-  Badge,
   Empty,
   Progress,
   ConfirmDelete,
@@ -20,7 +19,7 @@ import {
 import type { Editing } from "../components/EntityEditor";
 import type { Base, Kind } from "../domain/types";
 export function Mocks({ edit }: { edit: (e: Editing) => void }) {
-  const { data, workspace, save, remove, busy } = useStudy();
+  const { data, workspace, today, save, remove, busy } = useStudy();
   const [filter, setFilter] = useState("all"),
     [deleting, setDeleting] = useState<{ kind: Kind; row: Base } | null>(null);
   const stats = mockStats(data.mocks, workspace);
@@ -192,17 +191,42 @@ export function Mocks({ edit }: { edit: (e: Editing) => void }) {
                     </>
                   )}
                 </div>
-                <Badge
-                  color={
+                <button
+                  type="button"
+                  disabled={busy}
+                  title={
+                    m.status === "planned"
+                      ? "Click to log score"
+                      : "Click to toggle completed / reviewed"
+                  }
+                  className={`badge clickable-badge ${
                     m.status === "reviewed"
                       ? "green"
                       : m.status === "planned"
                         ? "neutral"
                         : "amber"
-                  }
+                  }`}
+                  onClick={() => {
+                    if (m.status === "planned") {
+                      edit({
+                        kind: "mocks",
+                        value: {
+                          ...m,
+                          status: "completed",
+                          completed_date: m.completed_date ?? today,
+                        },
+                      });
+                    } else {
+                      void save("mocks", {
+                        ...m,
+                        status:
+                          m.status === "reviewed" ? "completed" : "reviewed",
+                      }).catch(() => {});
+                    }
+                  }}
                 >
                   {m.status}
-                </Badge>
+                </button>
                 <div className="row-actions">
                   {m.status === "completed" && (
                     <button
