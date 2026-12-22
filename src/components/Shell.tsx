@@ -15,6 +15,7 @@ import {
   Cloud,
   Flame,
   Moon,
+  CalendarDays,
   Sun,
 } from "lucide-react";
 import { Brand } from "./UI";
@@ -23,6 +24,7 @@ import { supabase } from "../data/supabase";
 
 export type Page =
   | "Today"
+  | "History"
   | "Syllabus"
   | "Focus"
   | "Mocks"
@@ -32,9 +34,10 @@ export type Page =
 
 const nav = [
   { name: "Today", icon: LayoutDashboard },
+  { name: "History", icon: CalendarDays },
   { name: "Syllabus", icon: BookOpen },
-  { name: "Focus", icon: Timer },
   { name: "Mocks", icon: ClipboardCheck },
+  { name: "Focus", icon: Timer },
   { name: "Revision", icon: RotateCcw },
   { name: "DU shortlist", icon: GraduationCap },
 ] as const;
@@ -122,7 +125,6 @@ export function Shell({
             >
               <item.icon size={19} />
               {item.name}
-              {item.name === "Focus" && <span className="nav-dot" />}
             </button>
           ))}
         </nav>
@@ -260,7 +262,8 @@ export function Shell({
         <button
           onClick={() => setMore(!more)}
           className={
-            more || ["Revision", "DU shortlist", "Settings"].includes(page)
+            more ||
+            ["Focus", "Revision", "DU shortlist", "Settings"].includes(page)
               ? "active"
               : ""
           }
@@ -272,7 +275,7 @@ export function Shell({
       </nav>
       {more && (
         <div className="more-menu">
-          {(["Revision", "DU shortlist", "Settings"] as Page[]).map((p) => (
+          {(["Focus", "Revision", "DU shortlist", "Settings"] as Page[]).map((p) => (
             <button key={p} onClick={() => navigate(p)}>
               {p}
             </button>

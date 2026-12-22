@@ -32,7 +32,16 @@ interface StudyContextValue {
   syncVersion: number;
   refresh: () => Promise<void>;
   selectWorkspace: (id: string) => void;
-  save: (kind: Kind, value: Record<string, unknown>) => Promise<void>;
+  save: (
+    kind: Kind,
+    value: Record<string, unknown>,
+    message?: string,
+  ) => Promise<void>;
+  create: (
+    kind: Kind,
+    value: Record<string, unknown>,
+    message?: string,
+  ) => Promise<string>;
   remove: (kind: Kind, row: Base) => Promise<void>;
   act: (fn: () => Promise<unknown>, message?: string) => Promise<void>;
 }
@@ -72,7 +81,6 @@ export function StudyProvider({
   const generation = useRef(0),
     activeId = useRef(id);
   activeId.current = id;
-  const mutationLock = useRef(false);
 
   useEffect(() => {
     setWorkspaces(initial);
@@ -153,23 +161,30 @@ export function StudyProvider({
     };
   }, [id, refresh]);
 
-  const act = async (fn: () => Promise<unknown>, message = "Saved") => {
-    if (mutationLock.current)
-      throw new Error("Another change is saving. Please try again.");
-    mutationLock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      await fn();
-      await refresh();
-      setNotice(message);
-    } catch (e) {
-      setError((e as Error).message);
-      throw e;
-    } finally {
-      mutationLock.current = false;
-      setBusy(false);
-    }
+  // Mutations run one after another instead of rejecting a second tap with
+  // "Another change is saving". Fast taps on quick-log chips used to be lost.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const pending = useRef(0);
+  const act = (fn: () => Promise<unknown>, message = "Saved") => {
+    const run = async () => {
+      pending.current++;
+      setBusy(true);
+      setError("");
+      try {
+        await fn();
+        await refresh();
+        setNotice(message);
+      } catch (e) {
+        setError((e as Error).message);
+        throw e;
+      } finally {
+        pending.current--;
+        if (pending.current === 0) setBusy(false);
+      }
+    };
+    const next = queue.current.then(run, run);
+    queue.current = next.catch(() => {});
+    return next;
   };
 
   useEffect(() => {
@@ -215,7 +230,15 @@ export function StudyProvider({
         syncVersion,
         refresh,
         selectWorkspace,
-        save: (k, v) => act(() => repo.save(k, id, v)),
+        save: (k, v, message?: string) =>
+          act(() => repo.save(k, id, v), message),
+        create: async (k, v, message) => {
+          let created = "";
+          await act(async () => {
+            created = await repo.create(k, id, v);
+          }, message);
+          return created;
+        },
         remove: (k, r) => act(() => repo.remove(k, r), "Deleted"),
         act,
       }}

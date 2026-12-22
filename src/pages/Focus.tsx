@@ -305,7 +305,7 @@ export function Focus() {
             <p className="large-number">{minutesText(studying)}</p>
             <p>of focused study saved today.</p>
             <div className="quick-log-box">
-              <small>Quick log offline</small>
+              <small>Studied without the timer?</small>
               <div className="quick-chips">
                 {[15, 25, 45].map((mins) => (
                   <button
@@ -346,8 +346,11 @@ export function Focus() {
       </div>
       <section className="panel session-list">
         <div className="section-title">
-          <h2>Study history</h2>
-          <span className="muted">{data.study_sessions.length} sessions</span>
+          <h2>Recent sessions</h2>
+          <span className="muted">
+            Latest 10 of {data.study_sessions.length} · open History for every
+            day
+          </span>
         </div>
         {!data.study_sessions.length ? (
           <Empty
@@ -356,9 +359,12 @@ export function Focus() {
           />
         ) : (
           [...data.study_sessions]
-            .sort((a, b) =>
-              b.segments[0].start.localeCompare(a.segments[0].start),
+            .sort(
+              (a, b) =>
+                Date.parse(b.segments[0]?.start ?? "") -
+                Date.parse(a.segments[0]?.start ?? ""),
             )
+            .slice(0, 10)
             .map((s) => (
               <div className="session-row" key={s.id}>
                 <div className="session-icon">

@@ -4,6 +4,10 @@ Personal CUET preparation tracker for a PCB student considering DU B.Sc. courses
 
 ## Features
 
+- **One-tap study (Today)**: Tap a subject tile to start its stopwatch, tap again to stop and save. Tapping another subject switches. Taps under a minute are discarded as mis-taps. "+15/+30/+60" logs time studied without the timer, with Undo.
+- **History**: Month heatmap of study minutes, current/best streak, last-7-days totals by subject. Tap any day for a timeline of every session (start–end time, subject, minutes), change a session's subject, delete it, or add a missed session to that day.
+- **Overlap-safe totals**: Overlapping sessions (two devices, or a quick log after a timer) are merged before counting, so daily totals and streaks never double-count.
+
 - **Today dashboard**: Daily focus progress in the workspace timezone, 7-day study strip, streak counter (honoring historical goal changes), today/overdue/upcoming tasks, priority chapter suggestions, April mock challenge tracker, and due revision counter.
 - **Syllabus**: Subjects, chapters, and topics with difficulty, confidence (1–5), sourced weightage provenance, and completion progress.
 - **Focus timer**: Server-persisted Pomodoro and Stopwatch modes (`active_timers` singleton per workspace) with pause/resume, atomic idempotent completion (`finish_timer`), manual session logging, and midnight-splitting study totals.
@@ -19,6 +23,7 @@ Personal CUET preparation tracker for a PCB student considering DU B.Sc. courses
    - `supabase/migrations/001_initial.sql`
    - `supabase/migrations/002_production_hardening.sql`
    - `supabase/migrations/003_english_and_weightage_percent.sql`
+   - `supabase/migrations/004_history_and_anon_hardening.sql` (revokes signed-out `anon` access to tables, adds history indexes)
 
    Or with the Supabase CLI:
    ```bash

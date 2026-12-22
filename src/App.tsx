@@ -10,6 +10,7 @@ import { Auth } from "./pages/Auth";
 import { Setup } from "./pages/Setup";
 import { Today } from "./pages/Today";
 import { Syllabus } from "./pages/Syllabus";
+import { History } from "./pages/History";
 import { Focus } from "./pages/Focus";
 import { Mocks } from "./pages/Mocks";
 import { Revision } from "./pages/Revision";
@@ -19,6 +20,7 @@ import type { Workspace } from "./domain/types";
 
 const pages: Page[] = [
   "Today",
+  "History",
   "Syllabus",
   "Focus",
   "Mocks",
@@ -61,6 +63,8 @@ function WorkspaceApp({
       <div key={workspace.id}>
         {page === "Today" ? (
           <Today edit={setEditing} navigate={navigate} />
+        ) : page === "History" ? (
+          <History />
         ) : page === "Syllabus" ? (
           <Syllabus edit={setEditing} />
         ) : page === "Focus" ? (

@@ -34,6 +34,8 @@ import {
 import type { Editing } from "../components/EntityEditor";
 import type { Page } from "../components/Shell";
 import type { Task } from "../domain/types";
+import { QuickStudy } from "../components/QuickStudy";
+import { daysUntil, lastNDays, subjectMinutes } from "../domain/history";
 
 const TASK_PRIORITIES: Task["priority"][] = ["High", "Medium", "Low"];
 
@@ -56,6 +58,12 @@ export function Today({
     days = streak(totals, data.daily_goal_history, today),
     best = bestStreak(totals, data.daily_goal_history),
     mocks = mockStats(data.mocks, workspace);
+  const examIn = daysUntil(today, workspace.exam_date);
+  const weekBySubject = subjectMinutes(
+    data.study_sessions,
+    workspace.timezone,
+    new Set(lastNDays(today, 7)),
+  );
   const priorityRank = { High: 0, Medium: 1, Low: 2 };
   const sortTasks = (list: typeof data.tasks) =>
     [...list].sort(
@@ -69,9 +77,7 @@ export function Today({
       (t) => t.due_date <= today && (!t.done || t.due_date === today),
     ),
   );
-  const upcomingTasks = sortTasks(
-    data.tasks.filter((t) => t.due_date > today),
-  );
+  const upcomingTasks = sortTasks(data.tasks.filter((t) => t.due_date > today));
   const tasks = taskView === "today" ? todayTasks : upcomingTasks;
   const suggestions = [...data.chapters]
     .filter(
@@ -99,13 +105,18 @@ export function Today({
           <h1>
             Let’s make today count<span className="heading-dot">.</span>
           </h1>
-          <p>A little more confident. A little closer to your goal.</p>
+          <p>
+            {examIn !== null && examIn >= 0
+              ? `${examIn} day${examIn === 1 ? "" : "s"} to CUET. A little closer every day.`
+              : "A little more confident. A little closer to your goal."}
+          </p>
         </div>
-        <button className="button primary" onClick={() => navigate("Focus")}>
+        <button className="button" onClick={() => navigate("Focus")}>
           <Play size={17} />
-          Start studying
+          Pomodoro timer
         </button>
       </div>
+      <QuickStudy />
       <div className="home-grid">
         <div className="home-main">
           <section className="daily-summary">
@@ -134,14 +145,20 @@ export function Today({
             <div className="week-activity">
               {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map(
                 (day) => (
-                  <div key={day} className={day === today ? "today" : ""}>
+                  <button
+                    type="button"
+                    key={day}
+                    className={day === today ? "today" : ""}
+                    aria-label={`${day}: ${minutesText(totals[day] ?? 0)} studied. Open history`}
+                    onClick={() => navigate("History")}
+                  >
                     <span>
                       {new Date(day + "T12:00:00Z").toLocaleDateString(
                         "en-IN",
                         { weekday: "short", timeZone: "UTC" },
                       )}
                     </span>
-                    <div
+                    <span
                       className={
                         metGoal(totals, data.daily_goal_history, day)
                           ? "day-dot met"
@@ -156,8 +173,8 @@ export function Today({
                       ) : (
                         new Date(day + "T12:00:00Z").getUTCDate()
                       )}
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                 ),
               )}
             </div>
@@ -202,8 +219,7 @@ export function Today({
                   title,
                   subject_id: null,
                   chapter_id: null,
-                  due_date:
-                    taskView === "upcoming" ? addDays(today, 1) : today,
+                  due_date: taskView === "upcoming" ? addDays(today, 1) : today,
                   minutes: quickMinutes,
                   priority: quickPriority,
                   done: false,
@@ -238,7 +254,9 @@ export function Today({
                   className="quick-chip"
                   title="Click to cycle priority"
                   onClick={() =>
-                    setQuickPriority(nextInCycle(TASK_PRIORITIES, quickPriority))
+                    setQuickPriority(
+                      nextInCycle(TASK_PRIORITIES, quickPriority),
+                    )
                   }
                 >
                   {quickPriority}
@@ -283,7 +301,7 @@ export function Today({
                         disabled={busy}
                         onClick={() =>
                           void save("tasks", { ...t, done: !t.done }).catch(
-                            () => { },
+                            () => {},
                           )
                         }
                       >
@@ -356,8 +374,8 @@ export function Today({
             <div className="subject-overview">
               {data.subjects.map((s) => {
                 const chapters = data.chapters.filter(
-                  (c) => c.subject_id === s.id,
-                ),
+                    (c) => c.subject_id === s.id,
+                  ),
                   done = chapters.filter((c) => c.status === "Revised").length;
                 return (
                   <button
@@ -373,7 +391,11 @@ export function Today({
                     </div>
                     <h3>{s.name}</h3>
                     <p>
-                      {done} / {chapters.length} chapters revised
+                      <strong>{minutesText(weekBySubject[s.id] ?? 0)}</strong>{" "}
+                      this week ·{" "}
+                      {chapters.length
+                        ? `${done} / ${chapters.length} chapters revised`
+                        : "no chapters added yet"}
                     </p>
                     <Progress
                       value={
@@ -429,35 +451,16 @@ export function Today({
           )}
         </div>
         <aside className="home-aside">
-          <section className="focus-card">
-            <div className="focus-card-top">
-              <span>
-                <span className="live-dot" /> A moment of focus
-              </span>
-              <LeafDrawing />
-            </div>
-            <h2>
-              Just you.
-              <br />
-              One chapter.
-              <br />A fresh start.
-            </h2>
-            <p>
-              Put distractions aside.
-              <br />
-              Your next 25 minutes are yours.
-            </p>
-            <button onClick={() => navigate("Focus")}>
-              <Play size={17} fill="currentColor" />
-              Let’s focus
-              <ArrowUpRight size={18} />
-            </button>
-          </section>
-          <section className="streak-card">
-            <div className="streak-icon">
+          <button
+            type="button"
+            className="streak-card"
+            onClick={() => navigate("History")}
+            aria-label={`${days} day streak. Open study history`}
+          >
+            <span className="streak-icon">
               <Flame size={26} />
-            </div>
-            <div>
+            </span>
+            <span className="streak-copy">
               <strong>
                 {days} day{days !== 1 ? "s" : ""}
               </strong>
@@ -465,8 +468,8 @@ export function Today({
                 Current study streak
                 {best > days ? ` · Best ${best}d` : ""}
               </span>
-            </div>
-            <p>
+            </span>
+            <span className="streak-note">
               {studied + 1e-9 >= goal
                 ? "Today’s goal met — your streak is locked in."
                 : days > 0
@@ -474,8 +477,11 @@ export function Today({
                   : studied > 0
                     ? `Studied ${minutesText(studied)} today · reach ${minutesText(goal)} to earn day 1 (or adjust your goal in Settings).`
                     : `Study ${minutesText(goal)} today to start your streak.`}
-            </p>
-          </section>
+            </span>
+            <span className="streak-link">
+              See every past day <ArrowRight size={15} />
+            </span>
+          </button>
           <section className="panel mock-goal">
             <div className="section-title">
               <h2>April mock challenge</h2>
@@ -522,30 +528,5 @@ export function Today({
         </aside>
       </div>
     </>
-  );
-}
-function LeafDrawing() {
-  return (
-    <svg
-      width="86"
-      height="86"
-      viewBox="0 0 86 86"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M44 10L49.5 29.5L69 35L49.5 40.5L44 60L38.5 40.5L19 35L38.5 29.5L44 10Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M66 56L68.2 63.8L76 66L68.2 68.2L66 76L63.8 68.2L56 66L63.8 63.8L66 56Z"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-      />
-      <circle cx="23" cy="60" r="3" stroke="currentColor" strokeWidth="1.3" />
-    </svg>
   );
 }

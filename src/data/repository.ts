@@ -99,6 +99,21 @@ export class Repository {
     }
   }
 
+  /** Insert a new record and return its id (used for undo after quick logs). */
+  async create<K extends Kind>(
+    kind: K,
+    w: string,
+    value: Record<string, unknown>,
+  ): Promise<string> {
+    const clean = validateEntity(kind, value);
+    const id = crypto.randomUUID();
+    const { error } = await client()
+      .from(kind)
+      .insert({ ...clean, id, workspace_id: w });
+    failure(error);
+    return id;
+  }
+
   async remove(kind: Kind, record: Base) {
     const { data, error } = await client()
       .from(kind)

@@ -16,7 +16,8 @@ import {
   CUET_SYLLABUS_YEAR,
   CUET_WEIGHTAGE_SOURCE,
 } from "../data/cuetSyllabus";
-import { addDays, nextInCycle } from "../domain/logic";
+import { addDays, nextInCycle, minutesText } from "../domain/logic";
+import { subjectMinutes } from "../domain/history";
 import {
   PageHeading,
   AddButton,
@@ -37,7 +38,32 @@ const STATUSES: Chapter["status"][] = [
 const DIFFICULTIES: Chapter["difficulty"][] = ["Easy", "Medium", "Hard"];
 
 export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
-  const { data, workspace, today, repo, act, save, remove, busy } = useStudy();
+  const { data, workspace, today, repo, act, save, create, remove, busy } =
+    useStudy();
+  const [newSubject, setNewSubject] = useState(""),
+    [subjectError, setSubjectError] = useState("");
+  const timeBySubject = subjectMinutes(data.study_sessions, workspace.timezone);
+  const addSubject = async () => {
+    const name = newSubject.trim();
+    setSubjectError("");
+    if (!name) return;
+    if (
+      data.subjects.some(
+        (s) => s.name.trim().toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      setSubjectError(`${name} is already in your subjects.`);
+      return;
+    }
+    const palette = ["green", "blue", "amber", "purple"] as const;
+    const color = palette[data.subjects.length % palette.length];
+    try {
+      await create("subjects", { name, color }, `${name} added`);
+      setNewSubject("");
+    } catch (e) {
+      setSubjectError((e as Error).message);
+    }
+  };
   const [subject, setSubject] = useState("all"),
     [search, setSearch] = useState(""),
     [sort, setSort] = useState("difficulty"),
@@ -138,7 +164,8 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
                   {c.length ? Math.round((done / c.length) * 100) : 0}%
                 </strong>
                 <span>
-                  {done} of {c.length} chapters revised
+                  {done} of {c.length} chapters revised ·{" "}
+                  {minutesText(timeBySubject[s.id] ?? 0)} studied
                 </span>
               </div>
               <Progress
@@ -148,13 +175,34 @@ export function Syllabus({ edit }: { edit: (e: Editing) => void }) {
             </div>
           );
         })}
-        <button
+        <form
           className="add-subject"
-          onClick={() => edit({ kind: "subjects" })}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void addSubject();
+          }}
         >
           <Plus size={23} />
-          Add subject
-        </button>
+          <input
+            aria-label="New subject name"
+            placeholder="Add a subject…"
+            maxLength={100}
+            value={newSubject}
+            onChange={(e) => setNewSubject(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="button primary"
+            disabled={!newSubject.trim()}
+          >
+            Add subject
+          </button>
+          {subjectError && (
+            <p className="error" role="alert">
+              {subjectError}
+            </p>
+          )}
+        </form>
       </div>
       <div className="panel chapter-panel">
         <div className="filter-bar">

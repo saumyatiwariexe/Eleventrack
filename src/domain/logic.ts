@@ -23,14 +23,17 @@ export function addDays(date: string, days: number) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
-export function dailyMinutes(
+/**
+ * Merge every study interval into a non-overlapping set. Two people logging the
+ * same hour, or a quick "+30m" right after a timer, must not double-count.
+ */
+export function mergedIntervals(
   sessions: Pick<StudySession, "segments">[],
-  timezone: string,
-) {
-  const msTotals: Record<string, number> = {};
+): Array<[number, number]> {
+  const raw: Array<[number, number]> = [];
   for (const session of sessions)
-    for (const s of session.segments) {
-      let start = Date.parse(s.start);
+    for (const s of session.segments ?? []) {
+      const start = Date.parse(s.start);
       const end = Date.parse(s.end);
       if (
         !Number.isFinite(start) ||
@@ -39,27 +42,51 @@ export function dailyMinutes(
         end - start > 86400000
       )
         continue;
-      while (start < end) {
-        const key = dayKey(new Date(start), timezone);
-        let boundary = end;
-        if (dayKey(new Date(end - 1), timezone) !== key) {
-          let lo = start,
-            hi = end;
-          while (hi - lo > 1) {
-            const mid = Math.floor((lo + hi) / 2);
-            if (dayKey(new Date(mid), timezone) === key) lo = mid;
-            else hi = mid;
-          }
-          boundary = hi;
-        }
-        msTotals[key] = (msTotals[key] ?? 0) + (boundary - start);
-        start = boundary;
-      }
+      raw.push([start, end]);
     }
-  const totals: Record<string, number> = {};
-  for (const [key, ms] of Object.entries(msTotals)) {
-    totals[key] = ms / 60000;
+  raw.sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [];
+  for (const [start, end] of raw) {
+    const last = merged[merged.length - 1];
+    if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+    else merged.push([start, end]);
   }
+  return merged;
+}
+/** Split [start, end) at local midnights and add each piece to its local day. */
+function addByDay(
+  msTotals: Record<string, number>,
+  startMs: number,
+  end: number,
+  timezone: string,
+) {
+  let start = startMs;
+  while (start < end) {
+    const key = dayKey(new Date(start), timezone);
+    let boundary = end;
+    if (dayKey(new Date(end - 1), timezone) !== key) {
+      let lo = start,
+        hi = end;
+      while (hi - lo > 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (dayKey(new Date(mid), timezone) === key) lo = mid;
+        else hi = mid;
+      }
+      boundary = hi;
+    }
+    msTotals[key] = (msTotals[key] ?? 0) + (boundary - start);
+    start = boundary;
+  }
+}
+export function dailyMinutes(
+  sessions: Pick<StudySession, "segments">[],
+  timezone: string,
+) {
+  const msTotals: Record<string, number> = {};
+  for (const [start, end] of mergedIntervals(sessions))
+    addByDay(msTotals, start, end, timezone);
+  const totals: Record<string, number> = {};
+  for (const [key, ms] of Object.entries(msTotals)) totals[key] = ms / 60000;
   return totals;
 }
 export function goalFor(

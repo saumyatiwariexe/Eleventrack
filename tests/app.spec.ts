@@ -313,7 +313,12 @@ test("auth has no dummy demo button and supports workspace setup, syllabus, task
   await expect(page.getByText("Revise new chapter", { exact: true })).toBeVisible();
 
   // Focus timer save
-  await page.getByRole("button", { name: "Focus", exact: true }).first().click();
+  // Focus lives under "More" on phones since one-tap study moved to Today.
+  const focusNav = page.getByRole("button", { name: "Focus", exact: true }).first();
+  if (!(await focusNav.isVisible())) {
+    await page.getByRole("button", { name: "More", exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Focus", exact: true }).filter({ visible: true }).first().click();
   await page.getByRole("button", { name: "Start focus", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await page.waitForTimeout(1100);

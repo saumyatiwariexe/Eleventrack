@@ -194,11 +194,11 @@ export function EntityEditor({
     mocks: {
       name: "mock",
       initial: {
-        title: "",
+        title: `Mock ${data.mocks.length + 1}`,
         series_id: null,
         subject_id: null,
         type: "full",
-        status: "planned",
+        status: "completed",
         scheduled_date: today,
         completed_date: today,
         score: null,
@@ -312,6 +312,19 @@ export function EntityEditor({
   };
   const config = configs[kind];
   if (!config) return null;
+  // Only these fields show up front; everything else sits under "More details".
+  const quickFields: Partial<Record<Kind, string[]>> = {
+    chapters: ["title", "subject_id", "status"],
+    topics: ["title", "chapter_id"],
+    tasks: ["title", "subject_id", "due_date", "minutes"],
+    mocks: ["title", "type", "subject_id", "status", "score", "max_score"],
+    mistakes: ["question", "chapter_id", "category"],
+    college_targets: ["college", "course"],
+  };
+  const quick = quickFields[kind];
+  const fields = quick
+    ? config.fields.map((f) => ({ ...f, advanced: !quick.includes(f.key) }))
+    : config.fields;
   if (deleting && value?.id)
     return (
       <ConfirmDelete
@@ -331,11 +344,11 @@ export function EntityEditor({
       initial={{
         ...config.initial,
         ...value,
-        ...(kind === "mocks" && (!value?.id || value.status === "planned")
+        ...(kind === "mocks" && value?.id && value.status === "planned"
           ? { completed_date: null }
           : {}),
       }}
-      fields={config.fields}
+      fields={fields}
       saveLabel={`Save ${config.name}`}
       onClose={onClose}
       onDelete={value?.id ? () => setDeleting(true) : undefined}

@@ -29,6 +29,12 @@ beforeAll(async () => {
       "utf8",
     ),
   );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/004_history_and_anon_hardening.sql",
+      "utf8",
+    ),
+  );
   await as(a);
   w = await scalar(`select public.create_workspace('Learner',2027,90)`);
   await as(c);
@@ -236,5 +242,13 @@ describe("database security", () => {
         [w, subject],
       ),
     ).resolves.toBeDefined();
+  });
+  it("gives the anon role no table access after 004", async () => {
+    await db.exec("reset role; grant all on public.subjects to anon; set role anon;");
+    await db.exec("reset role;");
+    await db.exec(readFileSync("supabase/migrations/004_history_and_anon_hardening.sql", "utf8"));
+    await db.exec("set role anon;");
+    await expect(db.query("select count(*) from public.subjects")).rejects.toThrow();
+    await as(a);
   });
 });
